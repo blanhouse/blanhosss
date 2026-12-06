@@ -3,15 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#1e3c2b">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f3efe6'/%3E%3Cpath fill='%231e3c2b' d='M16 11h15.5c6.8 0 11.2 3.3 11.2 8.9 0 4.3-2.7 7.1-6.8 8.2 5.1 1 8.4 4.2 8.4 9.5 0 6.8-5.3 11.4-13.6 11.4H16V11zm8.2 14.3h6.4c3.3 0 5.4-1.7 5.4-4.5s-2.1-4.3-5.4-4.3h-6.4v8.8zm0 16.8h7.1c3.8 0 6.1-1.9 6.1-5s-2.3-4.9-6.1-4.9h-7.1v9.9z'/%3E%3Cpath fill='%231e3c2b' d='M25 46l15.5-13.5L56 46h-4.6v9h-5.2v-7.5H35.8V55h-5.2v-9H25z'/%3E%3C/svg%3E">
-    <title>لوحة المالك السحابية | بلان هاوس — BLAN HOUSE</title>
+    <title>لوحة المالك السحابية | BLAN HOUSE</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         :root {
-            --primary-green: #1e3c2b;
+            --primary-green: #1b3b2b;
             --accent-gold: #c5a059;
-            --cream-bg: #f3efe6;
             --bg-light: #f4f6f4;
             --text-dark: #1a1a1a;
             --secret-bg: #fff3cd;
@@ -46,32 +43,10 @@
             z-index: 1000;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
             border-bottom: 2px solid var(--accent-gold);
-            padding: 0 12px;
         }
 
-        .app-header h1 {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .brand-logo-badge {
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            background-color: var(--cream-bg);
-            border: 1.5px solid var(--accent-gold);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-        }
-
-        .app-header span.brand-en { color: var(--accent-gold); }
+        .app-header h1 { font-size: 1.1rem; font-weight: 700; color: #fff; }
+        .app-header span { color: var(--accent-gold); }
 
         .main-container {
             margin-top: 60px;
@@ -123,7 +98,7 @@
             display: flex;
             gap: 8px;
             margin-bottom: 15px;
-            background: var(--cream-bg);
+            background: #fdf8e2;
             padding: 10px;
             border-radius: 8px;
             border: 1px solid var(--accent-gold);
@@ -251,7 +226,7 @@
         }
 
         .map-search-box button:hover {
-            background: #274f38;
+            background: #254e38;
         }
 
         .btn-submit {
@@ -329,15 +304,7 @@
 <body>
 
     <header class="app-header">
-        <h1>
-            <span class="brand-logo-badge" aria-hidden="true">
-                <svg viewBox="0 0 64 64" width="24" height="24">
-                    <path fill="#1e3c2b" d="M13 10h15c6.5 0 10.6 3.2 10.6 8.5 0 4-2.5 6.7-6.3 7.8 4.8 1 8 4 8 9 0 6.5-5 10.9-12.9 10.9H13V10zm7.8 13.6h6.1c3.1 0 5.1-1.6 5.1-4.2s-2-4.1-5.1-4.1h-6.1v8.3zm0 16h6.8c3.6 0 5.8-1.8 5.8-4.7s-2.2-4.6-5.8-4.6h-6.8v9.3z"/>
-                    <path fill="#1e3c2b" d="M23 44l15.5-13.5L54 44h-4.6v9h-5.2v-7.5H33.8V53h-5.2v-9H23z"/>
-                </svg>
-            </span>
-            لوحة المالك السحابية | بلان هاوس <span class="brand-en">| BLAN HOUSE</span>
-        </h1>
+        <h1>لوحة المالك السحابية <span>| BLAN HOUSE</span></h1>
     </header>
 
     <div class="main-container">
@@ -525,7 +492,7 @@
         const UNIFIED_PIN_COLOR = '#ffd700';
 
         function getCustomIcon(isRent) {
-            const pinColor = isRent ? '#1e3c2b' : '#ffd700';
+            const pinColor = isRent ? '#1b3b2b' : '#ffd700';
             const svgIcon = `
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" style="filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.8));">
                     <path fill="${pinColor}" stroke="#ffffff" stroke-width="2" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
