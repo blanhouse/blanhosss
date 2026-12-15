@@ -435,15 +435,53 @@
             border-color: var(--olive-primary);
         }
 
+        /* صندوق موحد يضم المنطقة ونوع العقار وزر البحث في المنتصف ثم السعر بالدولار */
+        .unified-search-cluster {
+            background: #f8faf7;
+            border: 1.5px solid var(--border-line);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
         .filters-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 12px;
+            align-items: end;
+        }
+
+        .filter-center-action-wrap {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: center;
+            margin: 2px 0;
+        }
+
+        .btn-search-centered {
+            min-width: 180px;
+            height: 40px;
+            padding: 0 24px;
+            border-radius: 10px;
+            border: 1px solid var(--olive-dark);
+            background: var(--olive-primary);
+            color: #ffffff;
+            font-size: 0.86rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: var(--shadow-sm);
         }
 
         @media (max-width: 760px) {
             .filters-grid {
                 grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .btn-search-centered {
+                width: 100%;
             }
         }
 
@@ -657,28 +695,46 @@
             }
         }
 
+        /* سطر نوع العقار والسعر: سطر واحد بدون التفاف، خط أكبر لنوع العقار، وفراغ واضح بينهما */
         .estate-top-line {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             justify-content: space-between;
-            gap: 6px;
-            margin-bottom: 4px;
+            gap: 10px;
+            margin-bottom: 5px;
+            min-width: 0;
         }
 
         .estate-type-first {
             font-family: var(--ar-font);
-            font-size: 0.85rem;
-            font-weight: 700;
+            font-size: 0.96rem;
+            font-weight: 800;
             color: var(--olive-primary);
             text-align: right;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1 1 auto;
+            min-width: 0;
         }
 
         .estate-price {
-            font-size: 0.84rem;
+            font-size: 0.9rem;
             font-weight: 800;
             color: var(--text-dark);
             text-align: left;
+            white-space: nowrap;
             flex-shrink: 0;
+            margin-right: auto;
+        }
+
+        @media (min-width: 768px) {
+            .estate-type-first {
+                font-size: 1.06rem;
+            }
+            .estate-price {
+                font-size: 0.98rem;
+            }
         }
 
         .estate-place {
@@ -987,21 +1043,48 @@
             align-items: flex-start;
             justify-content: space-between;
             gap: 12px;
-            flex-wrap: wrap;
             margin-bottom: 16px;
         }
 
-        .detail-price-val {
-            font-size: 1.38rem;
+        .detail-header-main-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .detail-type-right {
+            font-size: 1.28rem;
             font-weight: 800;
             color: var(--olive-primary);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .detail-price-left {
+            font-size: 1.22rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            text-align: left;
+            white-space: nowrap;
+            margin-right: auto;
+        }
+
+        @media (max-width: 640px) {
+            .detail-type-right {
+                font-size: 1.04rem;
+            }
+            .detail-price-left {
+                font-size: 0.98rem;
+            }
         }
 
         .detail-loc-line {
             font-size: 0.92rem;
             color: var(--text-dark);
             font-weight: 700;
-            margin-top: 6px;
+            margin-top: 8px;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -1332,7 +1415,7 @@
         /* سطر واحد لنداء الدولة وتتمة رقم الواتساب */
         .phone-single-row {
             display: grid;
-            grid-template-columns: 112px 1fr;
+            grid-template-columns: 106px 1fr;
             gap: 6px;
             align-items: center;
         }
@@ -1344,7 +1427,7 @@
             border-radius: 9px;
             border: 1px solid var(--border-line);
             background: #f8faf7;
-            font-size: 0.76rem;
+            font-size: 0.78rem;
             font-weight: 700;
             color: var(--text-dark);
             outline: none;
@@ -1505,33 +1588,38 @@
                 <button type="button" id="tabRent" class="mode-option" onclick="setModeFilter('rent')">للإيجار</button>
             </div>
 
-            <div class="filters-grid">
-                <div class="f-group">
-                    <label for="govRegionSelect">المنطقة</label>
-                    <select id="govRegionSelect">
-                        <option value="">الكل</option>
-                    </select>
-                </div>
+            <div class="unified-search-cluster">
+                <div class="filters-grid">
+                    <div class="f-group">
+                        <label for="govRegionSelect">المنطقة</label>
+                        <select id="govRegionSelect">
+                            <option value="">الكل</option>
+                        </select>
+                    </div>
 
-                <div class="f-group">
-                    <label for="propTypeSelect">نوع العقار</label>
-                    <select id="propTypeSelect">
-                        <option value="">كل الأنواع</option>
-                    </select>
-                </div>
+                    <div class="f-group">
+                        <label for="propTypeSelect">نوع العقار</label>
+                        <select id="propTypeSelect">
+                            <option value="">كل الأنواع</option>
+                        </select>
+                    </div>
 
-                <div class="f-group">
-                    <label for="priceInput" id="priceLabel">السعر بالدولار ($)</label>
-                    <input type="text" id="priceInput" placeholder="مثال: 1000 أو 10000 أو 100000" onkeydown="if(event.key==='Enter') applyHomeSearchFilter()">
+                    <div class="filter-center-action-wrap">
+                        <button type="button" class="btn-search-centered" onclick="applyHomeSearchFilter()">
+                            <svg class="ico-sm"><use href="#i-search"></use></svg>
+                            <span>بحث</span>
+                        </button>
+                    </div>
+
+                    <div class="f-group" style="grid-column: 1 / -1;">
+                        <label for="priceInput" id="priceLabel">السعر بالدولار ($)</label>
+                        <input type="text" id="priceInput" placeholder="مثال: 1000 أو 10000 أو 100000" onkeydown="if(event.key==='Enter') applyHomeSearchFilter()">
+                    </div>
                 </div>
             </div>
 
             <div class="filter-bottom">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn-olive" onclick="applyHomeSearchFilter()">
-                        <svg class="ico-sm"><use href="#i-search"></use></svg>
-                        <span>بحث</span>
-                    </button>
                     <label style="font-size:0.8rem; font-weight:700; display:flex; align-items:center; gap:5px; cursor:pointer;">
                         <input type="checkbox" id="onlyAvailableCheck" checked onchange="renderCardsList()">
                         <span>المتاح فقط</span>
@@ -1596,15 +1684,19 @@
 
             <div class="detail-body">
                 <div class="detail-top-info">
-                    <div>
-                        <div id="detailPriceText" class="detail-price-val"></div>
+                    <div style="width:100%;">
+                        <div class="detail-header-main-row">
+                            <span id="detailTypeRightText" class="detail-type-right"></span>
+                            <span id="detailPriceText" class="detail-price-left"></span>
+                        </div>
                         <div id="detailLocLine" class="detail-loc-line">
                             <svg class="ico"><use href="#i-pin"></use></svg>
                             <span id="detailLocText"></span>
                         </div>
                     </div>
-                    <div id="detailBadgesRow" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
                 </div>
+
+                <div id="detailBadgesRow" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;"></div>
 
                 <div class="specs-grid">
                     <div class="spec-cell">
@@ -1777,7 +1869,7 @@
                 <div class="m-input-group">
                     <label for="authPhone">رقم الواتساب</label>
                     <div class="phone-single-row">
-                        <select id="authCountryCode" class="country-code-compact"></select>
+                        <select id="authCountryCode" class="country-code-compact" onfocus="expandCountrySelectLabels(this)" onmousedown="expandCountrySelectLabels(this)" onchange="collapseCountrySelectLabel(this)" onblur="collapseCountrySelectLabel(this)"></select>
                         <input type="tel" id="authPhone" placeholder="تتمة رقم الواتساب">
                     </div>
                 </div>
@@ -1862,7 +1954,7 @@
                 <div class="m-input-group">
                     <label for="reqPhone" id="reqPhoneLabel">رقم الواتساب</label>
                     <div class="phone-single-row">
-                        <select id="countryCodeSelect" class="country-code-compact"></select>
+                        <select id="countryCodeSelect" class="country-code-compact" onfocus="expandCountrySelectLabels(this)" onmousedown="expandCountrySelectLabels(this)" onchange="collapseCountrySelectLabel(this)" onblur="collapseCountrySelectLabel(this)"></select>
                         <input type="tel" id="reqPhone" required placeholder="تتمة رقم الواتساب">
                     </div>
                 </div>
@@ -2328,6 +2420,32 @@
             });
         }
 
+        function formatCountryOptionLabel(c, includeCountryName, eng) {
+            const flag = isoToFlagEmoji(c.iso);
+            if (!includeCountryName) return `${flag} ${c.dial}`;
+            return `${flag} ${eng ? c.en : c.ar} (${c.dial})`;
+        }
+
+        function expandCountrySelectLabels(sel) {
+            if (!sel) return;
+            const eng = (navigator.language || navigator.userLanguage || 'ar').toLowerCase().startsWith('en');
+            Array.from(sel.options).forEach(opt => {
+                const c = WORLD_COUNTRIES.find(item => item.dial === opt.value);
+                if (c) opt.textContent = formatCountryOptionLabel(c, true, eng);
+            });
+        }
+
+        function collapseCountrySelectLabel(sel) {
+            if (!sel) return;
+            const eng = (navigator.language || navigator.userLanguage || 'ar').toLowerCase().startsWith('en');
+            setTimeout(() => {
+                Array.from(sel.options).forEach(opt => {
+                    const c = WORLD_COUNTRIES.find(item => item.dial === opt.value);
+                    if (c) opt.textContent = formatCountryOptionLabel(c, false, eng);
+                });
+            }, 80);
+        }
+
         function populateCountryCodes() {
             const selects = [
                 document.getElementById('countryCodeSelect'),
@@ -2342,7 +2460,7 @@
                 WORLD_COUNTRIES.forEach(c => {
                     const opt = document.createElement('option');
                     opt.value = c.dial;
-                    opt.textContent = `${isoToFlagEmoji(c.iso)} ${c.dial} ${eng ? c.en : c.ar}`;
+                    opt.textContent = formatCountryOptionLabel(c, false, eng);
                     sel.appendChild(opt);
                 });
                 if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
@@ -2604,6 +2722,17 @@
             if (list.length > 0) return list[0];
             if (prop.image) return prop.image;
             return BLAN_HOUSE_LOGO_SVG;
+        }
+
+        function preloadListingCoverPhotos(items) {
+            items.forEach(({ key, prop }) => {
+                const src = getPrimaryPhoto(key, prop);
+                if (src && src !== BLAN_HOUSE_LOGO_SVG) {
+                    const preImg = new Image();
+                    preImg.decoding = 'async';
+                    preImg.src = src;
+                }
+            });
         }
 
         async function loadAllPropertyPhotos(key, prop) {
@@ -2882,6 +3011,8 @@
             const grid = document.getElementById('cardsGrid');
             const favs = getFavs();
 
+            preloadListingCoverPhotos(list);
+
             document.getElementById('resultsCountText').textContent =
                 onlyFavorites ? `عدد العروض في المفضلة: ${list.length}` : `عدد العقارات: ${list.length}`;
             grid.innerHTML = '';
@@ -2904,17 +3035,18 @@
                 return;
             }
 
-            list.forEach(({ key, prop }) => {
+            list.forEach(({ key, prop }, idx) => {
                 const isRent = prop.listingType === 'rent';
                 const isFav = favs.includes(key);
                 const thumbSrc = getPrimaryPhoto(key, prop);
                 const directVideoUrl = getDirectVideoUrl(prop);
+                const fetchPriorityAttr = idx < 4 ? 'fetchpriority="high"' : '';
 
                 const card = document.createElement('article');
                 card.className = 'estate-card' + (prop.isFeatured ? ' featured-item' : '');
                 card.innerHTML = `
                     <div class="estate-thumb" onclick="openPropertyDetail('${key}')">
-                        <img src="${thumbSrc}" alt="${prop.type || 'عقار'}" loading="lazy">
+                        <img src="${thumbSrc}" alt="${prop.type || 'عقار'}" ${fetchPriorityAttr}>
                         <div class="card-top-badges">
                             ${prop.isFeatured ? '<span class="pill-tag tag-gold">مميز</span>' : ''}
                             <span class="pill-tag tag-olive">${isRent ? 'للإيجار' : 'للبيع'}</span>
@@ -2927,7 +3059,7 @@
 
                     <div class="estate-body">
                         <div class="estate-top-line">
-                            <span class="estate-type-first">${prop.type || 'عقار'}</span>
+                            <span class="estate-type-first" title="${prop.type || 'عقار'}">${prop.type || 'عقار'}</span>
                             <span class="estate-price">${formatPriceLabel(prop)}</span>
                         </div>
                         <div class="estate-place">
@@ -2961,7 +3093,6 @@
                     </div>
                 `;
                 grid.appendChild(card);
-                loadAllPropertyPhotos(key, prop);
             });
         }
 
@@ -3033,6 +3164,7 @@
             window.scrollTo({ top: 0, behavior: 'instant' });
 
             const isRent = prop.listingType === 'rent';
+            document.getElementById('detailTypeRightText').textContent = prop.type || 'عقار';
             document.getElementById('detailPriceText').textContent = formatPriceLabel(prop);
             document.getElementById('detailLocText').textContent = prop.location || 'سوريا';
 
@@ -3089,10 +3221,16 @@
 
             refreshDetailFavButton();
 
-            const allPhotos = await loadAllPropertyPhotos(key, prop);
-            detailPhotos = allPhotos.length > 0 ? allPhotos : [getPrimaryPhoto(key, prop)];
+            detailPhotos = [getPrimaryPhoto(key, prop)];
             detailPhotoIndex = 0;
             renderDetailGallery();
+
+            const allPhotos = await loadAllPropertyPhotos(key, prop);
+            if (activePropertyKey === key && allPhotos.length > 0) {
+                detailPhotos = allPhotos;
+                detailPhotoIndex = 0;
+                renderDetailGallery();
+            }
         }
 
         function renderDetailGallery() {
