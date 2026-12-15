@@ -3,16 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>لوحة المالك السحابية | BLAN HOUSE</title>
+    <title>لوحة المالك السحابية المطورة | BLAN HOUSE</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         :root {
             --primary-green: #1b3b2b;
+            --primary-dark: #12291d;
             --accent-gold: #c5a059;
+            --accent-gold-light: #fdf8e2;
             --bg-light: #f4f6f4;
             --text-dark: #1a1a1a;
-            --secret-bg: #fff3cd;
-            --secret-border: #ffeeba;
+            --secret-bg: #fff8e1;
+            --secret-border: #ffe082;
+            --danger: #dc3545;
+            --success: #198754;
         }
 
         * {
@@ -51,18 +55,93 @@
         .main-container {
             margin-top: 60px;
             padding: 15px;
-            max-width: 600px;
+            max-width: 720px;
             margin-left: auto;
             margin-right: auto;
-            padding-bottom: 40px;
+            padding-bottom: 50px;
         }
+
+        /* شريط الإحصائيات السريعة */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-bottom: 3px solid var(--accent-gold);
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .stat-box .stat-num {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary-green);
+        }
+
+        .stat-box .stat-label {
+            font-size: 0.72rem;
+            color: #666;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* تبويبات التنقل الرئيسية */
+        .admin-nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            background: #fff;
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .admin-nav-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .admin-nav-btn.active {
+            background: var(--primary-green);
+            color: var(--accent-gold);
+            box-shadow: 0 2px 6px rgba(27, 59, 43, 0.3);
+        }
+
+        .badge-count {
+            background: var(--danger);
+            color: #fff;
+            font-size: 0.68rem;
+            padding: 1px 6px;
+            border-radius: 10px;
+            margin-right: 4px;
+        }
+
+        .tab-section { display: none; }
+        .tab-section.active { display: block; }
 
         .card {
             background: #ffffff;
-            border-radius: 10px;
-            padding: 15px;
+            border-radius: 12px;
+            padding: 16px;
             margin-bottom: 15px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
             border: 1px solid #e0e0e0;
         }
 
@@ -71,72 +150,125 @@
             color: var(--primary-green);
             margin-bottom: 12px;
             border-bottom: 2px solid var(--accent-gold);
-            padding-bottom: 5px;
+            padding-bottom: 6px;
             font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        .form-group { margin-bottom: 10px; }
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-group { margin-bottom: 11px; }
 
         .form-group label {
             display: block;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 600;
             margin-bottom: 4px;
+            color: #333;
         }
 
         .form-control {
             width: 100%;
             padding: 10px;
             border: 1px solid #ccc;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 0.9rem;
             outline: none;
+            transition: border-color 0.2s;
         }
 
-        /* صندوق البحث الجانبي برقم العقار في كود البائع */
+        .form-control:focus {
+            border-color: var(--primary-green);
+        }
+
+        /* صندوق البحث الجانبي برقم العقار */
         .seller-quick-search {
             display: flex;
             gap: 8px;
             margin-bottom: 15px;
-            background: #fdf8e2;
+            background: var(--accent-gold-light);
             padding: 10px;
-            border-radius: 8px;
+            border-radius: 10px;
             border: 1px solid var(--accent-gold);
         }
 
         .seller-quick-search input {
             flex: 1;
-            padding: 8px;
+            padding: 8px 10px;
             border: 1px solid #ccc;
             border-radius: 6px;
             font-size: 0.85rem;
+            background: #fff;
         }
 
         .seller-quick-search button {
             background: var(--primary-green);
             color: white;
             border: none;
-            padding: 0 15px;
+            padding: 0 16px;
             border-radius: 6px;
             font-weight: bold;
             cursor: pointer;
         }
 
+        /* مربعات الخيارات المميزة */
+        .status-toggles-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .toggle-box {
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: bold;
+        }
+
+        .toggle-box.featured {
+            background: #fff8e1;
+            border: 1px solid #ffd54f;
+            color: #7f6000;
+        }
+
+        .toggle-box.sold {
+            background: #e2f0d9;
+            border: 1px solid #c8e1b7;
+            color: #274e13;
+        }
+
         .images-preview-grid {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 8px;
+            gap: 10px;
+            margin-top: 10px;
         }
 
         .preview-thumb-container {
             position: relative;
-            width: 65px;
-            height: 65px;
-            border-radius: 6px;
+            width: 78px;
+            height: 78px;
+            border-radius: 8px;
             overflow: hidden;
-            border: 1px solid #ddd;
+            border: 2px solid #ddd;
             background: #eee;
+            cursor: pointer;
+        }
+
+        .preview-thumb-container.is-cover {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 2px var(--primary-green);
         }
 
         .preview-thumb-container img {
@@ -145,36 +277,50 @@
             object-fit: cover;
         }
 
+        .cover-badge {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(27, 59, 43, 0.9);
+            color: var(--accent-gold);
+            font-size: 0.65rem;
+            text-align: center;
+            padding: 2px 0;
+            font-weight: bold;
+        }
+
         .remove-thumb-btn {
             position: absolute;
             top: 2px;
             right: 2px;
-            background: rgba(220, 53, 69, 0.9);
+            background: rgba(220, 53, 69, 0.95);
             color: white;
             border: none;
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
-            font-size: 10px;
+            font-size: 11px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
+            z-index: 2;
         }
 
         .secret-box {
             background-color: var(--secret-bg);
             border: 1px solid var(--secret-border);
-            border-radius: 8px;
-            padding: 12px;
+            border-radius: 10px;
+            padding: 14px;
             margin-top: 15px;
         }
 
         .secret-title {
             color: #856404;
             font-weight: bold;
-            font-size: 0.9rem;
-            margin-bottom: 8px;
+            font-size: 0.92rem;
+            margin-bottom: 10px;
         }
 
         .map-container-wrapper {
@@ -185,7 +331,7 @@
 
         #map-picker {
             width: 100%;
-            height: 280px;
+            height: 290px;
             border-radius: 8px;
             border: 1px solid #ccc;
             z-index: 1;
@@ -222,11 +368,6 @@
             cursor: pointer;
             font-weight: bold;
             font-size: 0.85rem;
-            transition: background 0.2s;
-        }
-
-        .map-search-box button:hover {
-            background: #254e38;
         }
 
         .btn-submit {
@@ -235,13 +376,15 @@
             color: white;
             padding: 14px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 1rem;
             font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
             transition: background 0.2s;
         }
+
+        .btn-submit:hover { background-color: var(--primary-dark); }
 
         .btn-cancel-edit {
             background-color: #6c757d;
@@ -249,11 +392,35 @@
             display: none;
         }
 
+        /* فلاتر قائمة العقارات في لوحة المالك */
+        .admin-list-filters {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .mini-filter-btn {
+            padding: 5px 10px;
+            border-radius: 15px;
+            border: 1px solid #ccc;
+            background: #f8f9fa;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .mini-filter-btn.active {
+            background: var(--primary-green);
+            color: var(--accent-gold);
+            border-color: var(--primary-green);
+        }
+
         .property-list-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 10px;
+            padding: 12px 8px;
             border-bottom: 1px solid #eee;
             gap: 10px;
         }
@@ -268,37 +435,97 @@
         }
 
         .prop-thumb {
-            width: 50px;
-            height: 50px;
-            border-radius: 6px;
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
             object-fit: cover;
             background: #ddd;
+            flex-shrink: 0;
         }
 
         .prop-details h4 {
             font-size: 0.9rem;
             color: var(--primary-green);
-            margin-bottom: 2px;
+            margin-bottom: 3px;
         }
 
         .prop-details p {
-            font-size: 0.75rem;
-            color: #666;
+            font-size: 0.76rem;
+            color: #555;
         }
 
-        .prop-actions { display: flex; gap: 6px; }
+        .prop-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
 
         .btn-action {
-            padding: 6px 10px;
+            padding: 5px 10px;
             border: none;
             border-radius: 5px;
             font-size: 0.75rem;
             font-weight: bold;
             cursor: pointer;
+            text-align: center;
         }
 
         .btn-edit { background-color: #ffc107; color: #000; }
         .btn-delete { background-color: #dc3545; color: #fff; }
+        .btn-star { background-color: #e9ecef; color: #333; }
+        .btn-star.starred { background-color: #ffecb3; color: #856404; border: 1px solid #ffc107; }
+
+        /* بطاقات طلبات العملاء */
+        .client-request-card {
+            background: #f9fbf9;
+            border: 1px solid #dce5dc;
+            border-right: 4px solid var(--primary-green);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .client-request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .client-request-header strong {
+            color: var(--primary-green);
+            font-size: 0.92rem;
+        }
+
+        .req-type-badge {
+            background: var(--accent-gold-light);
+            border: 1px solid var(--accent-gold);
+            color: var(--primary-green);
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .client-request-body {
+            font-size: 0.82rem;
+            color: #444;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .client-wa-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #25D366;
+            color: #fff;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -308,166 +535,242 @@
     </header>
 
     <div class="main-container">
-        <!-- صندوق البحث السريع برقم العقار في لوحة المالك -->
-        <div class="seller-quick-search">
-            <input type="text" id="sellerSearchInput" placeholder="بحث سريع برقم العقار..." onkeypress="if(event.key==='Enter') searchSellerByPropertyId()">
-            <button type="button" onclick="searchSellerByPropertyId()">بحث</button>
+        <!-- شريط الإحصائيات السريعة -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-num" id="statTotal">0</div>
+                <div class="stat-label">إجمالي العقارات</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="statSale" style="color: #b58900;">0</div>
+                <div class="stat-label">متاح للبيع</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="statRent" style="color: #198754;">0</div>
+                <div class="stat-label">متاح للإيجار</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="statRequests" style="color: #0d6efd;">0</div>
+                <div class="stat-label">طلبات العملاء</div>
+            </div>
         </div>
 
-        <form id="property-form" onsubmit="handleCloudFormSubmit(event)">
-            <input type="hidden" id="editKey" value="">
-            <div class="card">
-                <div class="card-title" id="formTitleText">1. إضافة عقار جديد للسحاب</div>
-                
-                <div class="form-group">
-                    <label>رقم العقار</label>
-                    <input type="text" id="propertyId" class="form-control" placeholder="مثال: 105" required>
-                </div>
+        <!-- تبويبات التنقل -->
+        <div class="admin-nav-tabs">
+            <button type="button" class="admin-nav-btn active" id="navTabForm" onclick="switchAdminTab('form')">➕ إضافة / تعديل</button>
+            <button type="button" class="admin-nav-btn" id="navTabList" onclick="switchAdminTab('list')">🏢 العقارات (<span id="tabListCount">0</span>)</button>
+            <button type="button" class="admin-nav-btn" id="navTabClients" onclick="switchAdminTab('clients')">📩 العملاء <span class="badge-count" id="tabClientBadge" style="display:none;">0</span></button>
+        </div>
 
-                <!-- خانة نوع العرض (بيع أو إيجار) -->
-                <div class="form-group">
-                    <label>نوع العرض</label>
-                    <select id="listingType" class="form-control" onchange="toggleListingFields()" required>
-                        <option value="sale">بيع العقار</option>
-                        <option value="rent">إيجار العقار</option>
-                    </select>
-                </div>
-
-                <!-- خانة تم البيع/التأجير عند التعديل والإضافة -->
-                <div class="form-group" style="background: #e2f0d9; padding: 10px; border-radius: 6px; border: 1px solid #c8e1b7;">
-                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #274e13; font-weight: bold;">
-                        <input type="checkbox" id="isSold" style="width: 18px; height: 18px;"> تم بيع / تأجير هذا العقار (تحديث الحالة)
-                    </label>
-                </div>
-
-                <div class="form-group">
-                    <label>نوع العقار وحالته</label>
-                    <select id="type" class="form-control" required>
-                        <option value="شقة عادية">شقة عادية</option>
-                        <option value="شقة سوبر ديلوكس">شقة سوبر ديلوكس</option>
-                        <option value="شقة على العظم">شقة على العظم</option>
-                        <option value="فيلا">فيلا</option>
-                        <option value="بيت مستقل">بيت مستقل</option>
-                        <option value="مزرعة">مزرعة</option>
-                        <option value="محل تجاري">محل تجاري</option>
-                        <option value="أرض">أرض</option>
-                        <option value="محضر">محضر</option>
-                        <option value="مشروع استثماري">مشروع استثماري</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>الطابق (اختياري)</label>
-                    <input type="text" id="floor" class="form-control" placeholder="مثال: الطابق الثاني، الطابق الثالث فني...">
-                </div>
-
-                <div class="form-group">
-                    <label>المساحة (م²)</label>
-                    <input type="number" id="area" class="form-control" placeholder="مثال: 180" required>
-                </div>
-
-                <div class="form-group">
-                    <label>التقسيم (الغرف والصالون والمنتفعات)</label>
-                    <input type="text" id="layout" class="form-control" placeholder="مثال: غرفتين وصالون ومنتفعات" required>
-                </div>
-
-                <!-- خانة السند القانوني (تخفى تلقائياً عند الإيجار) -->
-                <div class="form-group" id="legalStatusGroup">
-                    <label>السند القانوني</label>
-                    <select id="legalStatus" class="form-control">
-                        <option value="طابو أخضر">طابو أخضر</option>
-                        <option value="أسهم">أسهم</option>
-                        <option value="حكم محكمة">حكم محكمة</option>
-                        <option value="رخصة بناء">رخصة بناء</option>
-                        <option value="طابو زراعي">طابو زراعي</option>
-                        <option value="غير معروف">غير معروف</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label id="priceLabel">السعر</label>
-                    <input type="text" id="price" class="form-control" placeholder="مثال: 50,000 $" required>
-                </div>
-
-                <div class="form-group">
-                    <label>حالة السوق / البازار</label>
-                    <select id="bazarStatus" class="form-control" required>
-                        <option value="قابل للتفاوض (في بازار)">قابل للتفاوض (في بازار)</option>
-                        <option value="سعر نهائي">سعر نهائي</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>موقع العقار (المنطقة / الحي)</label>
-                    <input type="text" id="location" class="form-control" placeholder="مثال: دمر، الشرفة" required>
-                </div>
-
-                <div class="form-group">
-                    <label>ملاحظة العقار (إطلالة، كساء، إلخ...)</label>
-                    <input type="text" id="notes" class="form-control" placeholder="مثال: إطلالة بحرية أو جبلية رائعة">
-                </div>
-
-                <div class="form-group">
-                    <label>صور العقار المتعددة 📷 (يمكنك اختيار عدة صور دفعة واحدة)</label>
-                    <input type="file" id="imageFiles" class="form-control" accept="image/*" multiple onchange="handleImagesSelection(event)">
-                    <div id="imagesPreviewContainer" class="images-preview-grid"></div>
-                </div>
-
-                <div class="form-group">
-                    <label>رابط فيديو إنستغرام للعقار 📸🎥</label>
-                    <input type="url" id="instagramVideoUrl" class="form-control" placeholder="https://www.instagram.com/reel/...">
-                </div>
-
-                <div class="form-group">
-                    <label>رقم الواتساب للتواصل</label>
-                    <input type="text" id="whatsappNumber" class="form-control" value="963949041251" required>
-                </div>
+        <!-- التبويب 1: نموذج الإضافة والتعديل -->
+        <div id="section-form" class="tab-section active">
+            <div class="seller-quick-search">
+                <input type="text" id="sellerSearchInput" placeholder="بحث سريع للتعديل برقم العقار..." onkeypress="if(event.key==='Enter') searchSellerByPropertyId()">
+                <button type="button" onclick="searchSellerByPropertyId()">بحث وتعديل</button>
             </div>
 
-            <div class="card">
-                <div class="card-title">2. تحديد موقع العقار على الخريطة</div>
-                <p style="font-size: 0.8rem; color: #666; margin-bottom: 5px;">ابحث عن المنطقة أو انقر مباشرة على الخريطة لتحديد الموقع:</p>
-                
-                <div class="map-container-wrapper">
-                    <div class="map-search-box">
-                        <input type="text" id="mapSearchInput" placeholder="ابحث عن منطقة، حي، أو معلم..." onkeypress="if(event.key === 'Enter') searchMapLocation()">
-                        <button type="button" onclick="searchMapLocation()">بحث</button>
+            <form id="property-form" onsubmit="handleCloudFormSubmit(event)">
+                <input type="hidden" id="editKey" value="">
+                <div class="card">
+                    <div class="card-title">
+                        <span id="formTitleText">1. إضافة عقار جديد للسحاب</span>
                     </div>
-                    <div id="map-picker"></div>
+                    
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>رقم العقار</label>
+                            <input type="text" id="propertyId" class="form-control" placeholder="مثال: 105" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>نوع العرض</label>
+                            <select id="listingType" class="form-control" onchange="toggleListingFields()" required>
+                                <option value="sale">بيع العقار</option>
+                                <option value="rent">إيجار العقار</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- خيارات التمييز والحالة -->
+                    <div class="status-toggles-grid">
+                        <label class="toggle-box featured">
+                            <input type="checkbox" id="isFeatured" style="width: 17px; height: 17px;">
+                            <span>⭐ عرض مميز (يتصدر الواجهة)</span>
+                        </label>
+
+                        <label class="toggle-box sold">
+                            <input type="checkbox" id="isSold" style="width: 17px; height: 17px;">
+                            <span>🛑 تم البيع / التأجير</span>
+                        </label>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>نوع العقار وحالته</label>
+                            <select id="type" class="form-control" required></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>أولوية الظهور (اختياري)</label>
+                            <input type="number" id="priority" class="form-control" placeholder="الأكبر يظهر أولاً (مثال: 10)" value="1">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>المساحة (م²)</label>
+                            <input type="number" id="area" class="form-control" placeholder="مثال: 180" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>الطابق (اختياري)</label>
+                            <input type="text" id="floor" class="form-control" placeholder="مثال: الطابق الثاني">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>التقسيم (الغرف والصالون والمنتفعات)</label>
+                        <input type="text" id="layout" class="form-control" placeholder="مثال: غرفتين وصالون ومنتفعات" required>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group" id="legalStatusGroup">
+                            <label>السند القانوني</label>
+                            <select id="legalStatus" class="form-control">
+                                <option value="طابو أخضر">طابو أخضر</option>
+                                <option value="أسهم">أسهم</option>
+                                <option value="حكم محكمة">حكم محكمة</option>
+                                <option value="رخصة بناء">رخصة بناء</option>
+                                <option value="طابو زراعي">طابو زراعي</option>
+                                <option value="غير معروف">غير معروف</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label id="priceLabel">السعر الإجمالي ($)</label>
+                            <input type="text" id="price" class="form-control" placeholder="مثال: 50,000 $" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>حالة السوق / البازار</label>
+                            <select id="bazarStatus" class="form-control" required>
+                                <option value="قابل للتفاوض (في بازار)">قابل للتفاوض (في بازار)</option>
+                                <option value="سعر نهائي">سعر نهائي</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>المنطقة / الحي (للنشر والفلترة)</label>
+                            <input type="text" id="location" class="form-control" placeholder="مثال: دمر - الشرفة" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ملاحظة العقار (إطلالة، كساء، اتجاه، إلخ...)</label>
+                        <input type="text" id="notes" class="form-control" placeholder="مثال: إطلالة مفتوحة، كساء حديث، مصعد وطاقة شمسية">
+                    </div>
+
+                    <div class="form-group">
+                        <label>صور العقار 📷 (انقر على أي صورة لتعيينها كـ "غلاف رئيسي ⭐")</label>
+                        <input type="file" id="imageFiles" class="form-control" accept="image/*" multiple onchange="handleImagesSelection(event)">
+                        <div id="imagesPreviewContainer" class="images-preview-grid"></div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>رابط فيديو إنستغرام 🎥</label>
+                            <input type="url" id="instagramVideoUrl" class="form-control" placeholder="https://www.instagram.com/reel/...">
+                        </div>
+
+                        <div class="form-group">
+                            <label>رقم الواتساب للتواصل</label>
+                            <input type="text" id="whatsappNumber" class="form-control" value="963949041251" required>
+                        </div>
+                    </div>
                 </div>
 
-                <input type="hidden" id="lat">
-                <input type="hidden" id="lng">
+                <div class="card">
+                    <div class="card-title">2. تحديد موقع العقار على الخريطة</div>
+                    <p style="font-size: 0.8rem; color: #666; margin-bottom: 5px;">ابحث عن المنطقة أو انقر مباشرة على الخريطة لتحديد الموقع بدقة:</p>
+                    
+                    <div class="map-container-wrapper">
+                        <div class="map-search-box">
+                            <input type="text" id="mapSearchInput" placeholder="ابحث عن منطقة أو حي في سوريا..." onkeypress="if(event.key === 'Enter') searchMapLocation()">
+                            <button type="button" onclick="searchMapLocation()">بحث</button>
+                        </div>
+                        <div id="map-picker"></div>
+                    </div>
+
+                    <input type="hidden" id="lat">
+                    <input type="hidden" id="lng">
+                </div>
+
+                <div class="card secret-box">
+                    <div class="secret-title">🔒 3. الصندوق السري (خاص بإدارة بلان هاوس فقط)</div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>اسم المالك الأصلي</label>
+                            <input type="text" id="ownerName" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>رقم هاتف المالك الأصلي</label>
+                            <input type="text" id="ownerPhone" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>اسم المصور</label>
+                            <input type="text" id="photographer" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>نسبة العمولات</label>
+                            <input type="text" id="commission" class="form-control">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-submit">حفظ ونشر العقار للسحاب فوراً ☁️🚀</button>
+                <button type="button" id="cancelEditBtn" class="btn-submit btn-cancel-edit" onclick="cancelEdit()">إلغاء التعديل</button>
+            </form>
+        </div>
+
+        <!-- التبويب 2: قائمة العقارات المنشورة -->
+        <div id="section-list" class="tab-section">
+            <div class="card">
+                <div class="card-title">إدارة العقارات المنشورة</div>
+                <div class="admin-list-filters">
+                    <button type="button" class="mini-filter-btn active" onclick="filterAdminList('all', this)">الكل</button>
+                    <button type="button" class="mini-filter-btn" onclick="filterAdminList('featured', this)">⭐ المميزة</button>
+                    <button type="button" class="mini-filter-btn" onclick="filterAdminList('sale', this)">للبيع</button>
+                    <button type="button" class="mini-filter-btn" onclick="filterAdminList('rent', this)">للإيجار</button>
+                    <button type="button" class="mini-filter-btn" onclick="filterAdminList('sold', this)">المباعة/المؤجرة</button>
+                </div>
+                <div id="managePropertyList">
+                    <p style="font-size: 0.85rem; color: #777; text-align: center; padding: 15px;">جاري جلب العقارات من السحاب...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- التبويب 3: طلبات العملاء والعملاء المسجلين -->
+        <div id="section-clients" class="tab-section">
+            <div class="card">
+                <div class="card-title">
+                    <span>📩 طلبات العقارات والمعاينات الواردة</span>
+                </div>
+                <div id="clientRequestsList">
+                    <p style="font-size: 0.85rem; color: #777; text-align: center; padding: 15px;">لا توجد طلبات واردة حالياً.</p>
+                </div>
             </div>
 
-            <div class="card secret-box">
-                <div class="secret-title">🔒 3. الصندوق السري (السحابي الخاص بالمالك)</div>
-                <div class="form-group">
-                    <label>اسم المالك الأصلي</label>
-                    <input type="text" id="ownerName" class="form-control">
+            <div class="card">
+                <div class="card-title">
+                    <span>👤 العملاء المسجلون برقم الواتساب</span>
                 </div>
-                <div class="form-group">
-                    <label>رقم هاتف المالك الأصلي</label>
-                    <input type="text" id="ownerPhone" class="form-control">
+                <div id="registeredClientsList">
+                    <p style="font-size: 0.85rem; color: #777; text-align: center; padding: 15px;">لا يوجد عملاء مسجلون بعد.</p>
                 </div>
-                <div class="form-group">
-                    <label>اسم المصور</label>
-                    <input type="text" id="photographer" class="form-control">
-                </div>
-                <div class="form-group">
-                    <label>نسبة العمولات</label>
-                    <input type="text" id="commission" class="form-control">
-                </div>
-            </div>
-
-            <button type="submit" id="submitBtn" class="btn-submit">حفظ ونشر العقار للسحاب فوراً ☁️🚀</button>
-            <button type="button" id="cancelEditBtn" class="btn-submit btn-cancel-edit" onclick="cancelEdit()">إلغاء التعديل</button>
-        </form>
-
-        <div class="card" style="margin-top: 20px;">
-            <div class="card-title">إدارة العقارات السحابية (تعديل أو حذف مباشر)</div>
-            <div id="managePropertyList">
-                <p style="font-size: 0.85rem; color: #777; text-align: center; padding: 10px;">جاري جلب العقارات من السحاب...</p>
             </div>
         </div>
     </div>
@@ -477,7 +780,6 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
     <script>
-        // كلمة السر الجديدة (أربعة أصفار وواحد)
         const SECRET_PASSWORD = "00001";
         let userPass = prompt("أدخل كلمة السر لدخول لوحة المالك:");
         if (userPass !== SECRET_PASSWORD) {
@@ -488,8 +790,24 @@
         let mapPicker, currentMarker = null;
         let allPropertiesCache = {};
         let selectedImagesBase64 = [];
+        let currentAdminListFilter = 'all';
 
-        const UNIFIED_PIN_COLOR = '#ffd700';
+        function switchAdminTab(tabName) {
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+
+            if (tabName === 'form') {
+                document.getElementById('navTabForm').classList.add('active');
+                document.getElementById('section-form').classList.add('active');
+                setTimeout(() => { if (mapPicker) mapPicker.invalidateSize(); }, 150);
+            } else if (tabName === 'list') {
+                document.getElementById('navTabList').classList.add('active');
+                document.getElementById('section-list').classList.add('active');
+            } else if (tabName === 'clients') {
+                document.getElementById('navTabClients').classList.add('active');
+                document.getElementById('section-clients').classList.add('active');
+            }
+        }
 
         function getCustomIcon(isRent) {
             const pinColor = isRent ? '#1b3b2b' : '#ffd700';
@@ -523,7 +841,6 @@
             <option value="استئجار عقار تجاري">استئجار عقار تجاري</option>
         `;
 
-        // إخفاء/إظهار السند القانوني وتحديث أنواع العقار حسب نوع العرض (بيع أو إيجار)
         function toggleListingFields(selectedTypeValue = null) {
             const listingType = document.getElementById('listingType').value;
             const legalGroup = document.getElementById('legalStatusGroup');
@@ -549,7 +866,7 @@
         }
 
         function initPickerMap() {
-            mapPicker = L.map('map-picker').setView([33.5138, 36.2765], 15);
+            mapPicker = L.map('map-picker').setView([33.5138, 36.2765], 14);
 
             L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
                 maxZoom: 20,
@@ -564,55 +881,37 @@
                 document.getElementById('lat').value = lat;
                 document.getElementById('lng').value = lng;
 
-                const listingType = document.getElementById('listingType').value;
-                const isRent = listingType === 'rent';
-
-                if (currentMarker) {
-                    mapPicker.removeLayer(currentMarker);
-                }
+                const isRent = document.getElementById('listingType').value === 'rent';
+                if (currentMarker) mapPicker.removeLayer(currentMarker);
                 currentMarker = L.marker([lat, lng], { icon: getCustomIcon(isRent) }).addTo(mapPicker);
             });
         }
 
         window.searchMapLocation = function() {
             const query = document.getElementById('mapSearchInput').value.trim();
-            if (!query) {
-                alert("الرجاء إدخال اسم المنطقة أو الحي للبحث.");
-                return;
-            }
+            if (!query) return alert("الرجاء إدخال اسم المنطقة أو الحي للبحث.");
 
-            const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`;
-            
+            const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=sy&q=${encodeURIComponent(query)}`;
             fetch(url)
-                .then(response => response.json())
+                .then(res => res.json())
                 .then(data => {
                     if (data && data.length > 0) {
-                        const lat = parseFloat(data[0].lat);
-                        const lon = parseFloat(data[0].lon);
-                        mapPicker.setView([lat, lon], 16);
+                        mapPicker.setView([parseFloat(data[0].lat), parseFloat(data[0].lon)], 16);
                     } else {
-                        alert("لم يتم العثور على الموقع المطلوب، يرجى المحاولة بصيغة أخرى.");
+                        alert("لم يتم العثور على الموقع المطلوب في سوريا، جرب كتابة اسم المنطقة بصيغة أوضح.");
                     }
                 })
-                .catch(error => {
-                    console.error("Error searching map:", error);
-                    alert("حدث خطأ أثناء الاتصال بخدمة البحث الجغرافي.");
-                });
+                .catch(() => alert("حدث خطأ أثناء الاتصال بخدمة البحث الجغرافي."));
         };
 
         window.searchSellerByPropertyId = function() {
             const query = document.getElementById('sellerSearchInput').value.trim();
-            if (!query) {
-                alert("الرجاء إدخال رقم العقار للبحث.");
-                return;
-            }
+            if (!query) return alert("الرجاء إدخال رقم العقار للبحث.");
 
             let foundKey = null;
             Object.keys(allPropertiesCache).forEach(key => {
                 const prop = allPropertiesCache[key];
-                if (prop && String(prop.propertyId).trim() === query) {
-                    foundKey = key;
-                }
+                if (prop && String(prop.propertyId).trim() === query) foundKey = key;
             });
 
             if (foundKey) {
@@ -630,10 +929,7 @@
         const firebaseConfig = {
             databaseURL: "https://bleni-house-eaef6-default-rtdb.firebaseio.com/"
         };
-        
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
 
         function compressImage(file) {
@@ -644,28 +940,22 @@
                     const img = new Image();
                     img.onload = function () {
                         const canvas = document.createElement('canvas');
-                        const MAX_WIDTH = 600;
-                        const MAX_HEIGHT = 600;
+                        const MAX_WIDTH = 720;
+                        const MAX_HEIGHT = 720;
                         let width = img.width;
                         let height = img.height;
 
                         if (width > height) {
-                            if (width > MAX_WIDTH) {
-                                height *= MAX_WIDTH / width;
-                                width = MAX_WIDTH;
-                            }
+                            if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
                         } else {
-                            if (height > MAX_HEIGHT) {
-                                width *= MAX_HEIGHT / height;
-                                height = MAX_HEIGHT;
-                            }
+                            if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
                         }
 
                         canvas.width = width;
                         canvas.height = height;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.6));
+                        resolve(canvas.toDataURL('image/jpeg', 0.65));
                     };
                     img.src = e.target.result;
                 };
@@ -679,9 +969,7 @@
 
             for (let i = 0; i < files.length; i++) {
                 const compressedBase64 = await compressImage(files[i]);
-                if (compressedBase64) {
-                    selectedImagesBase64.push(compressedBase64);
-                }
+                if (compressedBase64) selectedImagesBase64.push(compressedBase64);
             }
             renderImagesPreview();
         }
@@ -692,81 +980,229 @@
 
             selectedImagesBase64.forEach((imgSrc, index) => {
                 const thumbDiv = document.createElement('div');
-                thumbDiv.className = 'preview-thumb-container';
+                thumbDiv.className = 'preview-thumb-container' + (index === 0 ? ' is-cover' : '');
+                thumbDiv.title = "انقر لتعيينها كصورة غلاف رئيسية";
+                thumbDiv.onclick = function(e) {
+                    if (e.target.classList.contains('remove-thumb-btn')) return;
+                    setAsCoverImage(index);
+                };
                 thumbDiv.innerHTML = `
                     <img src="${imgSrc}" alt="معاينة">
                     <button type="button" class="remove-thumb-btn" onclick="removeImage(${index})">×</button>
+                    ${index === 0 ? '<div class="cover-badge">⭐ الغلاف</div>' : ''}
                 `;
                 container.appendChild(thumbDiv);
             });
         }
+
+        window.setAsCoverImage = function(index) {
+            if (index === 0 || index >= selectedImagesBase64.length) return;
+            const chosen = selectedImagesBase64.splice(index, 1)[0];
+            selectedImagesBase64.unshift(chosen);
+            renderImagesPreview();
+        };
 
         window.removeImage = function(index) {
             selectedImagesBase64.splice(index, 1);
             renderImagesPreview();
         };
 
-        database.ref('properties').on('value', (snapshot) => {
+        window.filterAdminList = function(filterType, btn) {
+            currentAdminListFilter = filterType;
+            document.querySelectorAll('.mini-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderAdminPropertyList();
+        };
+
+        function renderAdminPropertyList() {
             const listContainer = document.getElementById('managePropertyList');
             listContainer.innerHTML = '';
-            allPropertiesCache = snapshot.val() || {};
 
             const keys = Object.keys(allPropertiesCache);
-            if (keys.length === 0) {
-                listContainer.innerHTML = '<p style="font-size: 0.85rem; color: #777; text-align: center; padding: 10px;">لا توجد عقارات سحابية حتى الآن.</p>';
+            const sortedKeys = keys.sort((a, b) => {
+                const pA = allPropertiesCache[a];
+                const pB = allPropertiesCache[b];
+                if ((pB.isFeatured ? 1 : 0) !== (pA.isFeatured ? 1 : 0)) {
+                    return (pB.isFeatured ? 1 : 0) - (pA.isFeatured ? 1 : 0);
+                }
+                return (Number(pB.priority) || 0) - (Number(pA.priority) || 0);
+            });
+
+            const filteredKeys = sortedKeys.filter(key => {
+                const prop = allPropertiesCache[key];
+                if (!prop) return false;
+                if (currentAdminListFilter === 'featured') return prop.isFeatured === true;
+                if (currentAdminListFilter === 'sale') return (prop.listingType || 'sale') === 'sale';
+                if (currentAdminListFilter === 'rent') return prop.listingType === 'rent';
+                if (currentAdminListFilter === 'sold') return prop.isSold === true;
+                return true;
+            });
+
+            if (filteredKeys.length === 0) {
+                listContainer.innerHTML = '<p style="font-size: 0.85rem; color: #777; text-align: center; padding: 15px;">لا توجد عقارات مطابقة لهذا التصنيف.</p>';
                 return;
             }
 
-            keys.forEach(key => {
+            filteredKeys.forEach(key => {
                 const prop = allPropertiesCache[key];
-                let thumbImg = 'https://via.placeholder.com/50';
-                
-                database.ref('property_images/' + key).once('value', (imgSnap) => {
-                    const imgData = imgSnap.val();
-                    if (imgData && imgData.images && imgData.images.length > 0) {
-                        thumbImg = imgData.images[0];
-                    } else if (prop.images && prop.images.length > 0) {
-                        thumbImg = prop.images[0];
-                    } else if (prop.image) {
-                        thumbImg = prop.image;
-                    }
+                const thumbImg = prop.coverImage || (prop.images && prop.images[0]) || prop.image || 'https://via.placeholder.com/60?text=BLAN';
+                const isRent = prop.listingType === 'rent';
+                const badgeText = isRent ? (prop.isSold ? 'تم التأجير' : 'إيجار') : (prop.isSold ? 'تم البيع' : 'بيع');
+                const badgeColor = prop.isSold ? '#dc3545' : '#198754';
 
-                    const isRent = prop.listingType === 'rent';
-                    const badgeText = isRent ? (prop.isSold ? '(تم التأجير)' : '(إيجار)') : (prop.isSold ? '(تم البيع)' : '(بيع)');
-                    const badgeColor = prop.isSold ? 'red' : 'green';
-
-                    const itemDiv = document.createElement('div');
-                    itemDiv.className = 'property-list-item';
-                    itemDiv.innerHTML = `
-                        <div class="prop-info">
-                            <img src="${thumbImg}" class="prop-thumb" alt="صورة">
-                            <div class="prop-details">
-                                <h4>عقار #${prop.propertyId || '---'} (${prop.type || ''}) <span style="color:${badgeColor}; font-weight:bold;">${badgeText}</span></h4>
-                                <p>${prop.price || ''} - ${prop.location || ''}</p>
-                            </div>
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'property-list-item';
+                itemDiv.innerHTML = `
+                    <div class="prop-info">
+                        <img src="${thumbImg}" class="prop-thumb" alt="صورة">
+                        <div class="prop-details">
+                            <h4>
+                                ${prop.isFeatured ? '⭐ ' : ''}عقار #${prop.propertyId || '---'} (${prop.type || ''})
+                                <span style="color:${badgeColor}; font-size:0.75rem;">[${badgeText}]</span>
+                            </h4>
+                            <p>💰 ${prop.price || ''} | 📍 ${prop.location || ''}</p>
+                            <p style="font-size:0.72rem; color:#888;">المساحة: ${prop.area || '-'} م² | الأولوية: ${prop.priority || 1}</p>
                         </div>
-                        <div class="prop-actions">
-                            <button class="btn-action btn-edit" type="button" onclick="startEdit('${key}')">تعديل</button>
-                            <button class="btn-action btn-delete" type="button" onclick="deleteCloudProperty('${key}')">حذف</button>
-                        </div>
-                    `;
-                    listContainer.appendChild(itemDiv);
-                });
+                    </div>
+                    <div class="prop-actions">
+                        <button class="btn-action btn-star ${prop.isFeatured ? 'starred' : ''}" type="button" onclick="toggleFeaturedQuick('${key}', ${!prop.isFeatured})">
+                            ${prop.isFeatured ? '⭐ مميز' : '☆ تمييز'}
+                        </button>
+                        <button class="btn-action btn-edit" type="button" onclick="startEdit('${key}')">تعديل</button>
+                        <button class="btn-action btn-delete" type="button" onclick="deleteCloudProperty('${key}')">حذف</button>
+                    </div>
+                `;
+                listContainer.appendChild(itemDiv);
             });
-        }, (error) => {
-            document.getElementById('managePropertyList').innerHTML = '<p style="font-size: 0.85rem; color: red; text-align: center;">خطأ في الاتصال بقاعدة البيانات السحابية.</p>';
+        }
+
+        window.toggleFeaturedQuick = function(key, newState) {
+            database.ref('properties/' + key + '/isFeatured').set(newState);
+        };
+
+        // الاستماع للعقارات وتحديث الإحصائيات
+        database.ref('properties').on('value', (snapshot) => {
+            allPropertiesCache = snapshot.val() || {};
+            const keys = Object.keys(allPropertiesCache);
+
+            let total = keys.length;
+            let saleAvail = 0;
+            let rentAvail = 0;
+
+            keys.forEach(k => {
+                const p = allPropertiesCache[k];
+                if (!p.isSold) {
+                    if (p.listingType === 'rent') rentAvail++;
+                    else saleAvail++;
+                }
+            });
+
+            document.getElementById('statTotal').innerText = total;
+            document.getElementById('statSale').innerText = saleAvail;
+            document.getElementById('statRent').innerText = rentAvail;
+            document.getElementById('tabListCount').innerText = total;
+
+            renderAdminPropertyList();
         });
+
+        // الاستماع لطلبات العملاء الواردة
+        database.ref('client_requests').on('value', (snapshot) => {
+            const requests = snapshot.val() || {};
+            const reqKeys = Object.keys(requests).reverse();
+            const container = document.getElementById('clientRequestsList');
+
+            document.getElementById('statRequests').innerText = reqKeys.length;
+            const badge = document.getElementById('tabClientBadge');
+            if (reqKeys.length > 0) {
+                badge.style.display = 'inline-block';
+                badge.innerText = reqKeys.length;
+            } else {
+                badge.style.display = 'none';
+            }
+
+            if (reqKeys.length === 0) {
+                container.innerHTML = '<p style="font-size: 0.85rem; color: #777; text-align: center; padding: 15px;">لا توجد طلبات واردة حالياً.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            reqKeys.forEach(k => {
+                const req = requests[k];
+                const cleanPhone = String(req.phone || '').replace(/[^0-9]/g, '');
+                const waText = encodeURIComponent(`مرحباً ${req.name || 'عميلنا العزيز'}، معك فريق بلان هاوس (BLAN HOUSE) بخصوص طلبك العقاري.`);
+
+                const div = document.createElement('div');
+                div.className = 'client-request-card';
+                div.innerHTML = `
+                    <div class="client-request-header">
+                        <strong>👤 ${req.name || 'عميل'} (${req.phone || ''})</strong>
+                        <span class="req-type-badge">${req.requestType || 'طلب عقار'}</span>
+                    </div>
+                    <div class="client-request-body">
+                        ${req.propertyId ? `<div>🏢 <b>رقم العقار المطلوب:</b> #${req.propertyId}</div>` : ''}
+                        ${req.listingType ? `<div>📋 <b>نوع الطلب:</b> ${req.listingType === 'rent' ? 'استئجار' : 'شراء'} - ${req.propertyType || 'الكل'}</div>` : ''}
+                        ${req.areaLocation ? `<div>📍 <b>المنطقة المطلوبة:</b> ${req.areaLocation}</div>` : ''}
+                        ${req.budget ? `<div>💰 <b>الميزانية:</b> ${req.budget}</div>` : ''}
+                        ${req.notes ? `<div>📝 <b>تفاصيل إضافية:</b> ${req.notes}</div>` : ''}
+                        <div style="font-size:0.72rem; color:#888; margin-top:4px;">🕒 ${req.createdAt || ''}</div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <a href="https://wa.me/${cleanPhone}?text=${waText}" target="_blank" class="client-wa-link">💬 مراسلة عبر واتساب</a>
+                        <button type="button" class="btn-action btn-delete" onclick="deleteClientRequest('${k}')">حذف الطلب</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        });
+
+        // الاستماع للعملاء المسجلين برقم الهاتف
+        database.ref('clients').on('value', (snapshot) => {
+            const clients = snapshot.val() || {};
+            const keys = Object.keys(clients);
+            const container = document.getElementById('registeredClientsList');
+
+            if (keys.length === 0) {
+                container.innerHTML = '<p style="font-size: 0.85rem; color: #777; text-align: center; padding: 15px;">لا يوجد عملاء مسجلون بعد.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            keys.forEach(k => {
+                const c = clients[k];
+                const cleanPhone = String(c.phone || k).replace(/[^0-9]/g, '');
+                const div = document.createElement('div');
+                div.className = 'property-list-item';
+                div.innerHTML = `
+                    <div>
+                        <strong style="color:var(--primary-green); font-size:0.9rem;">👤 ${c.name || 'عميل بلان هاوس'}</strong>
+                        <p style="font-size:0.78rem; color:#555;">📱 ${c.phone || k} | آخر دخول: ${c.lastLogin || '-'}</p>
+                    </div>
+                    <a href="https://wa.me/${cleanPhone}" target="_blank" class="client-wa-link">واتساب</a>
+                `;
+                container.appendChild(div);
+            });
+        });
+
+        window.deleteClientRequest = function(key) {
+            if (confirm("حذف هذا الطلب من القائمة؟")) {
+                database.ref('client_requests/' + key).remove();
+            }
+        };
 
         window.startEdit = async function(key) {
             const prop = allPropertiesCache[key];
             if (!prop) return;
+
+            switchAdminTab('form');
 
             document.getElementById('editKey').value = key;
             document.getElementById('propertyId').value = prop.propertyId || '';
             document.getElementById('listingType').value = prop.listingType || 'sale';
             toggleListingFields(prop.type || (prop.listingType === 'rent' ? 'استئجار عقار سكني' : 'شقة سوبر ديلوكس'));
 
+            document.getElementById('isFeatured').checked = prop.isFeatured || false;
             document.getElementById('isSold').checked = prop.isSold || false;
+            document.getElementById('priority').value = prop.priority || 1;
             document.getElementById('floor').value = prop.floor || '';
             document.getElementById('area').value = prop.area || '';
             document.getElementById('layout').value = prop.layout || '';
@@ -786,6 +1222,8 @@
                     selectedImagesBase64 = [...imgData.images];
                 } else if (prop.images) {
                     selectedImagesBase64 = [...prop.images];
+                } else if (prop.coverImage) {
+                    selectedImagesBase64 = [prop.coverImage];
                 } else if (prop.image) {
                     selectedImagesBase64 = [prop.image];
                 }
@@ -830,6 +1268,7 @@
             document.getElementById('editKey').value = '';
             document.getElementById('property-form').reset();
             document.getElementById('listingType').value = 'sale';
+            document.getElementById('priority').value = '1';
             toggleListingFields();
             selectedImagesBase64 = [];
             renderImagesPreview();
@@ -881,23 +1320,29 @@
                 const editKey = document.getElementById('editKey').value;
                 const listingType = document.getElementById('listingType').value;
 
+                // حفظ الصورة الأولى كـ coverImage لسرعة تحميل الواجهة الرئيسية للمستخدم
                 const propertyData = {
-                    propertyId: document.getElementById('propertyId').value,
+                    propertyId: document.getElementById('propertyId').value.trim(),
                     listingType: listingType,
+                    isFeatured: document.getElementById('isFeatured').checked,
                     isSold: document.getElementById('isSold').checked,
+                    priority: parseInt(document.getElementById('priority').value) || 1,
                     type: document.getElementById('type').value,
-                    floor: document.getElementById('floor').value,
-                    area: document.getElementById('area').value,
-                    layout: document.getElementById('layout').value,
+                    floor: document.getElementById('floor').value.trim(),
+                    area: document.getElementById('area').value.trim(),
+                    layout: document.getElementById('layout').value.trim(),
                     legalStatus: listingType === 'rent' ? '' : document.getElementById('legalStatus').value,
-                    price: document.getElementById('price').value,
+                    price: document.getElementById('price').value.trim(),
                     bazarStatus: document.getElementById('bazarStatus').value,
-                    location: document.getElementById('location').value,
-                    notes: document.getElementById('notes').value,
-                    instagramVideoUrl: document.getElementById('instagramVideoUrl').value,
-                    whatsappNumber: document.getElementById('whatsappNumber').value,
+                    location: document.getElementById('location').value.trim(),
+                    notes: document.getElementById('notes').value.trim(),
+                    instagramVideoUrl: document.getElementById('instagramVideoUrl').value.trim(),
+                    whatsappNumber: document.getElementById('whatsappNumber').value.trim(),
+                    coverImage: selectedImagesBase64[0],
+                    imagesCount: selectedImagesBase64.length,
                     lat: parseFloat(lat),
-                    lng: parseFloat(lng)
+                    lng: parseFloat(lng),
+                    updatedAt: Date.now()
                 };
 
                 const imagesData = {
@@ -905,39 +1350,29 @@
                 };
 
                 const secretData = {
-                    propertyId: document.getElementById('propertyId').value,
-                    ownerName: document.getElementById('ownerName').value,
-                    ownerPhone: document.getElementById('ownerPhone').value,
-                    photographer: document.getElementById('photographer').value,
-                    commission: document.getElementById('commission').value
+                    propertyId: document.getElementById('propertyId').value.trim(),
+                    ownerName: document.getElementById('ownerName').value.trim(),
+                    ownerPhone: document.getElementById('ownerPhone').value.trim(),
+                    photographer: document.getElementById('photographer').value.trim(),
+                    commission: document.getElementById('commission').value.trim()
                 };
 
                 if (editKey) {
-                    await database.ref('properties/' + editKey).set(propertyData);
+                    await database.ref('properties/' + editKey).update(propertyData);
                     await database.ref('property_images/' + editKey).set(imagesData);
                     await database.ref('secret_properties/' + editKey).set(secretData);
-                    alert("✨ تم تحديث العقار ونشره سحابياً للمشترين بنجاح!");
+                    alert("✨ تم تحديث العقار ونشره سحابياً بنجاح!");
                     cancelEdit();
                 } else {
+                    propertyData.createdAt = Date.now();
                     const newRef = database.ref('properties').push();
                     const newKey = newRef.key;
                     await newRef.set(propertyData);
                     await database.ref('property_images/' + newKey).set(imagesData);
                     await database.ref('secret_properties/' + newKey).set(secretData);
                     
-                    alert("☁️🚀 تم حفظ ونشر العقار على السحاب وأصبح ظاهراً فوراً على خريطة المشتري!");
-                    document.getElementById('property-form').reset();
-                    document.getElementById('listingType').value = 'sale';
-                    toggleListingFields();
-                    selectedImagesBase64 = [];
-                    renderImagesPreview();
-                    document.getElementById('whatsappNumber').value = "963949041251";
-                    document.getElementById('lat').value = '';
-                    document.getElementById('lng').value = '';
-                    if (currentMarker) {
-                        mapPicker.removeLayer(currentMarker);
-                        currentMarker = null;
-                    }
+                    alert("☁️🚀 تم حفظ ونشر العقار على السحاب بنجاح!");
+                    cancelEdit();
                 }
             } catch (err) {
                 alert("❌ خطأ في الحفظ السحابي: " + err.message);
