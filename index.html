@@ -37,6 +37,8 @@
             --olive-mid: #3b5b34;
             --olive-tint: #eef3ec;
             --gold-accent: #c5a059;
+            --beige-light: #f3ead8;
+            --beige-sub: #dfc796;
             --gold-soft: #f7f1e3;
             --bg-canvas: #f4f6f3;
             --surface: #ffffff;
@@ -112,7 +114,7 @@
             gap: 9px;
             cursor: pointer;
             text-decoration: none;
-            color: #ffffff;
+            color: var(--beige-light);
             min-width: 0;
         }
 
@@ -139,22 +141,26 @@
         .brand-titles {
             display: flex;
             flex-direction: column;
+            gap: 1px;
             min-width: 0;
         }
 
         .company-title-ar {
-            font-size: 0.96rem;
+            font-family: 'Segoe UI', 'Traditional Arabic', Tahoma, sans-serif;
+            font-size: 1.02rem;
             font-weight: 800;
-            color: #ffffff;
+            color: var(--beige-light);
             line-height: 1.15;
+            letter-spacing: 0.2px;
             white-space: nowrap;
         }
 
         .company-title-en {
-            font-size: 0.72rem;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.7rem;
             font-weight: 700;
-            color: var(--gold-accent);
-            letter-spacing: 0.6px;
+            color: var(--beige-sub);
+            letter-spacing: 1.1px;
             line-height: 1.15;
             white-space: nowrap;
         }
@@ -573,21 +579,22 @@
             align-items: baseline;
             justify-content: space-between;
             gap: 6px;
-            flex-wrap: wrap;
-            margin-bottom: 3px;
+            margin-bottom: 4px;
         }
 
         .estate-type-first {
             font-size: 0.84rem;
             font-weight: 800;
             color: var(--olive-primary);
+            text-align: right;
         }
 
         .estate-price {
-            font-size: 0.96rem;
+            font-size: 0.84rem;
             font-weight: 800;
             color: var(--text-dark);
-            margin-bottom: 4px;
+            text-align: left;
+            flex-shrink: 0;
         }
 
         .estate-place {
@@ -596,7 +603,7 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
 
         .estate-code-last {
@@ -604,7 +611,6 @@
             font-weight: 800;
             color: var(--olive-primary);
             margin-bottom: 8px;
-            direction: ltr;
             text-align: right;
         }
 
@@ -670,15 +676,15 @@
             color: #ffffff;
         }
 
-        /* أيقونة واتساب ثابتة ومستمرة للتواصل العام وترافق العميل في كل مكان بما فيها الخريطة */
+        /* أيقونة واتساب ثابتة ومستمرة للتواصل العام وترافق العميل في الرئيسية والخريطة وتختفي في التفاصيل */
         .floating-wa-btn {
             position: fixed;
             bottom: 18px;
             left: 16px;
-            width: 50px;
-            height: 50px;
+            width: 52px;
+            height: 52px;
             border-radius: 50%;
-            background: #1f8a4c;
+            background: #25d366;
             color: #ffffff;
             border: 2px solid #ffffff;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
@@ -692,6 +698,10 @@
 
         .floating-wa-btn:hover {
             transform: scale(1.06);
+        }
+
+        body.in-detail-view .floating-wa-btn {
+            display: none !important;
         }
 
         /* زر العودة إلى العروض أسفل القائمة الرئيسية */
@@ -1280,8 +1290,8 @@
         <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
         </symbol>
-        <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+            <path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.31-1.66a11.86 11.86 0 0 0 5.75 1.47h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.43zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.84 9.84 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.45-4.44 9.89-9.89 9.89zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
         </symbol>
         <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
@@ -1383,7 +1393,7 @@
 
                 <div class="f-group">
                     <label for="priceInput" id="priceLabel">السعر بالدولار ($)</label>
-                    <input type="number" id="priceInput" placeholder="أدخل السعر بالدولار" oninput="renderCardsList()">
+                    <input type="text" id="priceInput" placeholder="أدخل السعر أو 80K أو 1M" oninput="renderCardsList()">
                 </div>
             </div>
 
@@ -1583,9 +1593,9 @@
         <div id="mapCanvas"></div>
     </section>
 
-    <!-- أيقونة واتساب ثابتة ومستمرة وترافق العميل في كل مكان بما فيها الخريطة -->
+    <!-- أيقونة واتساب ثابتة ومستمرة للتواصل العام (تظهر في الرئيسية والخريطة وتختفي في التفاصيل) -->
     <a id="floatingWhatsappBtn" href="https://wa.me/963949041251" target="_blank" class="floating-wa-btn" title="تواصل معنا عبر واتساب">
-        <svg class="ico" style="width:24px;height:24px;"><use href="#i-wa"></use></svg>
+        <svg class="ico" style="width:26px;height:26px;"><use href="#i-wa"></use></svg>
     </a>
 
     <!-- نافذة متابعة العروض وحفظ الاهتمامات -->
@@ -1623,7 +1633,7 @@
                 </div>
                 <div class="m-input-group">
                     <label for="prefMaxPrice">السعر المناسب بالدولار ($)</label>
-                    <input type="number" id="prefMaxPrice" placeholder="مثال: 60000">
+                    <input type="text" id="prefMaxPrice" placeholder="مثال: 60000 أو 80K أو 1M">
                 </div>
                 <button type="button" class="big-action-btn btn-wa-main" style="width:100%;" onclick="requestWhatsappOtp()">
                     تفعيل المتابعة وحفظ البيانات
@@ -1683,7 +1693,7 @@
                 </div>
                 <div class="m-input-group">
                     <label for="reqPrice">السعر / الميزانية بالدولار ($)</label>
-                    <input type="text" id="reqPrice" placeholder="مثال: 65,000 $">
+                    <input type="text" id="reqPrice" placeholder="مثال: 65,000 دولار أو 80K">
                 </div>
                 <div class="m-input-group">
                     <label for="reqNotes">مواصفات إضافية</label>
@@ -1809,13 +1819,18 @@
             return (Date.now() - created) <= ONE_MONTH_MS;
         }
 
-        // استخراج القيمة العددية بالدولار من أي نص سعر (مثل 260,000 دولار أو 70k أو 70 كيه)
+        // استخراج القيمة العددية بالدولار من أي نص سعر (مثل 80K أو 1M أو 80,000)
         function parsePriceNumber(rawPrice) {
             if (rawPrice === undefined || rawPrice === null) return NaN;
             const s = String(rawPrice).trim();
             if (!s) return NaN;
 
-            const kMatch = s.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:كيه|k)\b/i);
+            const mMatch = s.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:m|مليون)\b/i);
+            if (mMatch) {
+                return parseFloat(mMatch[1]) * 1000000;
+            }
+
+            const kMatch = s.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:k|كيه)\b/i);
             if (kMatch) {
                 return parseFloat(kMatch[1]) * 1000;
             }
@@ -1831,25 +1846,27 @@
             return isNaN(num) ? NaN : num;
         }
 
-        // تنسيق السعر في بطاقة التصفح الرئيسية (مثال: 260 ألف دولار أو 8 ألف دولار)
+        function formatExactNumberWithCommas(num) {
+            if (isNaN(num)) return '';
+            const hasDecimals = Math.abs(num - Math.round(num)) > 0.0001;
+            return num.toLocaleString('en-US', {
+                minimumFractionDigits: hasDecimals ? 1 : 0,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // تنسيق السعر في بطاقة التصفح الرئيسية: تحويل K و M إلى القيمة العددية بالدولار + كلمة دولار
         function formatCardArabicDollar(rawPrice, includeMonthlySuffix = false) {
             const num = parsePriceNumber(rawPrice);
             let text = '';
 
             if (!isNaN(num)) {
-                if (num >= 1000000) {
-                    const mVal = Number((num / 1000000).toFixed(2));
-                    text = `${mVal} مليون دولار`;
-                } else if (num >= 1000) {
-                    const kVal = Number((num / 1000).toFixed(2));
-                    text = `${kVal} ألف دولار`;
-                } else {
-                    text = `${num} دولار`;
-                }
+                text = `${formatExactNumberWithCommas(num)} دولار`;
             } else {
                 const raw = String(rawPrice || '').trim();
                 if (!raw) return '';
-                text = raw.includes('دولار') || raw.includes('$') ? raw : `${raw} دولار`;
+                const withoutCurrency = raw.replace(/\$/g, '').trim();
+                text = withoutCurrency.includes('دولار') ? withoutCurrency : `${withoutCurrency} دولار`;
             }
 
             if (includeMonthlySuffix && !text.includes('شهري')) {
@@ -1858,23 +1875,23 @@
             return text;
         }
 
-        // تنسيق السعر على الخريطة (مثال: $ 260 K)
+        // تنسيق السعر على الخريطة: الرقم أولاً ثم K أو M (مثال: 80K أو 1M)
         function formatMapCompactDollar(rawPrice) {
             const num = parsePriceNumber(rawPrice);
             if (!isNaN(num)) {
                 if (num >= 1000000) {
                     const mVal = Number((num / 1000000).toFixed(2));
-                    return `$ ${mVal} M`;
+                    return `${mVal}M`;
                 }
                 if (num >= 1000) {
                     const kVal = Number((num / 1000).toFixed(2));
-                    return `$ ${kVal} K`;
+                    return `${kVal}K`;
                 }
-                return `$ ${num}`;
+                return `${formatExactNumberWithCommas(num)}`;
             }
             const raw = String(rawPrice || '').trim();
             if (!raw) return 'عرض';
-            return raw.startsWith('$') ? raw : `$ ${raw}`;
+            return raw.replace(/\$/g, '').trim();
         }
 
         // المفضلة
@@ -2214,7 +2231,6 @@
             return collected;
         }
 
-        // فتح رابط الفيديو المباشر الذي أدخله المالك بدون إرسال رسالة واتساب
         function getDirectVideoUrl(prop) {
             if (!prop) return '';
             const raw =
@@ -2321,13 +2337,14 @@
             const activeFilterMode = overrideMode || currentMode;
             const selectedReg = document.getElementById('govRegionSelect').value;
             const selectedType = document.getElementById('propTypeSelect').value;
-            const priceVal = document.getElementById('priceInput').value;
+            const priceVal = document.getElementById('priceInput').value.trim();
             const idQuery = document.getElementById('idSearchInput').value.trim().replace(/^#+/, '');
             const hideSold = document.getElementById('onlyAvailableCheck').checked;
             const favs = getFavs();
 
-            const hasPrice = priceVal !== '' && !isNaN(parseFloat(priceVal));
-            const maxAllowedPrice = hasPrice ? parseFloat(priceVal) + 10000 : null;
+            const parsedFilterPrice = priceVal !== '' ? parsePriceNumber(priceVal) : NaN;
+            const hasPrice = priceVal !== '' && !isNaN(parsedFilterPrice);
+            const maxAllowedPrice = hasPrice ? parsedFilterPrice + 10000 : null;
 
             const result = Object.keys(propertiesData)
                 .map(key => ({ key, prop: propertiesData[key] }))
@@ -2435,13 +2452,13 @@
                     <div class="estate-body">
                         <div class="estate-top-line">
                             <span class="estate-type-first">${prop.type || 'عقار'}</span>
+                            <span class="estate-price">${formatPriceLabel(prop)}</span>
                         </div>
-                        <div class="estate-price">${formatPriceLabel(prop)}</div>
                         <div class="estate-place">
                             <svg class="ico-sm"><use href="#i-pin"></use></svg>
                             <span>${prop.location || 'سوريا'}</span>
                         </div>
-                        <div class="estate-code-last">${formatDisplayCode(prop.propertyId)}</div>
+                        <div class="estate-code-last">رقم العرض ${formatDisplayCode(prop.propertyId)}</div>
 
                         <div class="estate-meta-row">
                             ${prop.area ? `<span class="meta-chip"><svg class="ico-sm"><use href="#i-area"></use></svg><span>${prop.area} م²</span></span>` : ''}
@@ -2506,6 +2523,7 @@
             document.getElementById('detailViewSection').style.display = name === 'detail' ? 'block' : 'none';
             document.getElementById('mapViewSection').style.display = name === 'map' ? 'block' : 'none';
             document.body.classList.toggle('map-lock', name === 'map');
+            document.body.classList.toggle('in-detail-view', name === 'detail');
             document.getElementById('mapSwitchLabel').textContent = name === 'map' ? 'العروض' : 'الخريطة';
         }
 
