@@ -648,7 +648,7 @@
 
                         <div class="form-group">
                             <label id="priceLabel">السعر الإجمالي بالدولار ($)</label>
-                            <input type="text" id="price" class="form-control" placeholder="مثال: 50,000 $" required>
+                            <input type="text" id="price" class="form-control" placeholder="مثال: 80K أو 1M أو 50,000 $" required>
                         </div>
                     </div>
 
@@ -1060,7 +1060,7 @@
                                 ${prop.isFeatured ? '⭐ ' : ''}عقار #${prop.propertyId || '---'} (${prop.type || ''})
                                 <span style="color:${badgeColor}; font-size:0.75rem;">[${badgeText}]</span>
                             </h4>
-                            <p>💰 ${prop.price || ''} | 📍 ${prop.location || ''}</p>
+                            <p>💰 ${prop.price || ''} | 📍 ${prop.location || ''}${prop.floor ? ` | 🏢 ${prop.floor}` : ''}</p>
                             <p style="font-size:0.72rem; color:#888;">المساحة: ${prop.area || '-'} م² | الأولوية: ${prop.priority || 1}</p>
                         </div>
                     </div>
@@ -1080,7 +1080,6 @@
             database.ref('properties/' + key + '/isFeatured').set(newState);
         };
 
-        // الاستماع للعقارات وتحديث الإحصائيات
         database.ref('properties').on('value', (snapshot) => {
             allPropertiesCache = snapshot.val() || {};
             const keys = Object.keys(allPropertiesCache);
@@ -1105,7 +1104,6 @@
             renderAdminPropertyList();
         });
 
-        // الاستماع لطلبات العملاء الواردة
         database.ref('client_requests').on('value', (snapshot) => {
             const requests = snapshot.val() || {};
             const reqKeys = Object.keys(requests).reverse();
@@ -1155,7 +1153,6 @@
             });
         });
 
-        // الاستماع للعملاء المسجلين برقم الهاتف ومتابعي العروض
         database.ref('clients').on('value', (snapshot) => {
             const clients = snapshot.val() || {};
             const keys = Object.keys(clients);
@@ -1325,7 +1322,6 @@
                 const editKey = document.getElementById('editKey').value;
                 const listingType = document.getElementById('listingType').value;
 
-                // حفظ الصورة الأولى كـ coverImage لسرعة تحميل الواجهة الرئيسية للمستخدم
                 const propertyData = {
                     propertyId: document.getElementById('propertyId').value.trim(),
                     listingType: listingType,
