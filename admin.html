@@ -179,6 +179,7 @@
             font-size: 0.9rem;
             outline: none;
             transition: border-color 0.2s;
+            background: #fff;
         }
 
         .form-control:focus {
@@ -469,6 +470,8 @@
         .btn-delete { background-color: #dc3545; color: #fff; }
         .btn-star { background-color: #e9ecef; color: #333; }
         .btn-star.starred { background-color: #ffecb3; color: #856404; border: 1px solid #ffc107; }
+        .btn-pin { background-color: #eef3ec; color: #1b3b2b; border: 1px solid #1b3b2b; }
+        .btn-pin.pinned { background-color: #1b3b2b; color: #fdf8e2; }
 
         .client-request-card {
             background: #f9fbf9;
@@ -479,11 +482,18 @@
             margin-bottom: 10px;
         }
 
+        .client-request-card.waiting-match {
+            background: #fffdf4;
+            border-right-color: var(--accent-gold);
+        }
+
         .client-request-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 6px;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
         .client-request-header strong {
@@ -495,6 +505,16 @@
             background: var(--accent-gold-light);
             border: 1px solid var(--accent-gold);
             color: var(--primary-green);
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .waiting-status-tag {
+            background: #fff3cd;
+            color: #7f6000;
+            border: 1px solid #ffc107;
             font-size: 0.72rem;
             padding: 2px 8px;
             border-radius: 12px;
@@ -519,6 +539,23 @@
             border-radius: 6px;
             font-size: 0.78rem;
             font-weight: bold;
+        }
+
+        .btn-wait-match {
+            background: #fff3cd;
+            color: #7f6000;
+            border: 1px solid #d39e00;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-wait-match.active {
+            background: #1b3b2b;
+            color: #fdf8e2;
+            border-color: #1b3b2b;
         }
     </style>
 </head>
@@ -585,7 +622,7 @@
                     <div class="status-toggles-grid">
                         <label class="toggle-box featured">
                             <input type="checkbox" id="isFeatured" style="width: 17px; height: 17px;">
-                            <span>⭐ عرض مميز (يتصدر الواجهة)</span>
+                            <span>⭐ عرض مميز يتصدر الواجهة</span>
                         </label>
 
                         <label class="toggle-box sold">
@@ -602,7 +639,10 @@
 
                         <div class="form-group">
                             <label>أولوية الظهور (اختياري)</label>
-                            <input type="number" id="priority" class="form-control" placeholder="الأكبر يظهر أولاً (مثال: 10)" value="1">
+                            <select id="priority" class="form-control">
+                                <option value="normal">عادي (ينزل تحت أي عرض مميز جديد يُضاف لاحقاً)</option>
+                                <option value="pinned">📌 تثبيت العقار بالواجهة (يبقى ثابتاً حتى مع عروض مميزة جديدة)</option>
+                            </select>
                         </div>
                     </div>
 
@@ -709,16 +749,6 @@
                             <input type="text" id="ownerPhone" class="form-control">
                         </div>
                     </div>
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label>اسم المصور</label>
-                            <input type="text" id="photographer" class="form-control">
-                        </div>
-                        <div class="form-group">
-                            <label>نسبة العمولات</label>
-                            <input type="text" id="commission" class="form-control">
-                        </div>
-                    </div>
                 </div>
 
                 <button type="submit" id="submitBtn" class="btn-submit">حفظ ونشر العقار للسحاب فوراً ☁️🚀</button>
@@ -732,6 +762,7 @@
                 <div class="admin-list-filters">
                     <button type="button" class="mini-filter-btn active" onclick="filterAdminList('all', this)">الكل</button>
                     <button type="button" class="mini-filter-btn" onclick="filterAdminList('featured', this)">⭐ المميزة</button>
+                    <button type="button" class="mini-filter-btn" onclick="filterAdminList('pinned', this)">📌 المثبتة</button>
                     <button type="button" class="mini-filter-btn" onclick="filterAdminList('sale', this)">للبيع</button>
                     <button type="button" class="mini-filter-btn" onclick="filterAdminList('rent', this)">للإيجار</button>
                     <button type="button" class="mini-filter-btn" onclick="filterAdminList('sold', this)">المباعة/المؤجرة</button>
@@ -745,7 +776,7 @@
         <div id="section-clients" class="tab-section">
             <div class="card">
                 <div class="card-title">
-                    <span>📩 طلبات العقارات والمعاينات الواردة</span>
+                    <span>📩 طلبات العقارات والمعاينة الواردة</span>
                 </div>
                 <div id="clientRequestsList">
                     <p style="font-size: 0.85rem; color: #777; text-align: center; padding: 15px;">لا توجد طلبات واردة حالياً.</p>
@@ -777,8 +808,10 @@
 
         let mapPicker, currentMarker = null;
         let allPropertiesCache = {};
+        let allClientRequestsCache = {};
         let selectedImagesBase64 = [];
         let currentAdminListFilter = 'all';
+        let clientRequestsViewed = false;
 
         function switchAdminTab(tabName) {
             document.querySelectorAll('.admin-nav-btn').forEach(btn => btn.classList.remove('active'));
@@ -794,6 +827,9 @@
             } else if (tabName === 'clients') {
                 document.getElementById('navTabClients').classList.add('active');
                 document.getElementById('section-clients').classList.add('active');
+                clientRequestsViewed = true;
+                const badge = document.getElementById('tabClientBadge');
+                if (badge) badge.style.display = 'none';
             }
         }
 
@@ -851,6 +887,39 @@
             if (selectedTypeValue && Array.from(typeSelect.options).some(opt => opt.value === selectedTypeValue)) {
                 typeSelect.value = selectedTypeValue;
             }
+        }
+
+        function isPropertyPinned(prop) {
+            return prop && (prop.isPinned === true || prop.priority === 'pinned' || Number(prop.priority) >= 1000);
+        }
+
+        function getEffectivePriorityScore(prop) {
+            if (!prop) return 0;
+            if (isPropertyPinned(prop)) return 1000000000000 + (Number(prop.pinnedAt) || 1);
+            if (prop.isFeatured) return 500000000000 + (Number(prop.featuredAt) || Number(prop.updatedAt) || Number(prop.createdAt) || 1);
+            return Number(prop.priority) || 1;
+        }
+
+        function comparePropertiesForFrontline(a, b) {
+            const pinA = isPropertyPinned(a) ? 1 : 0;
+            const pinB = isPropertyPinned(b) ? 1 : 0;
+            if (pinB !== pinA) return pinB - pinA;
+
+            const featA = a.isFeatured ? 1 : 0;
+            const featB = b.isFeatured ? 1 : 0;
+            if (featB !== featA) return featB - featA;
+
+            if (featA && featB) {
+                const fTimeA = Number(a.featuredAt) || Number(a.updatedAt) || Number(a.createdAt) || 0;
+                const fTimeB = Number(b.featuredAt) || Number(b.updatedAt) || Number(b.createdAt) || 0;
+                if (fTimeB !== fTimeA) return fTimeB - fTimeA;
+            }
+
+            const prioA = Number(a.priority) || 1;
+            const prioB = Number(b.priority) || 1;
+            if (prioB !== prioA) return prioB - prioA;
+
+            return (Number(b.updatedAt) || Number(b.createdAt) || 0) - (Number(a.updatedAt) || Number(a.createdAt) || 0);
         }
 
         function initPickerMap() {
@@ -1007,19 +1076,13 @@
             listContainer.innerHTML = '';
 
             const keys = Object.keys(allPropertiesCache);
-            const sortedKeys = keys.sort((a, b) => {
-                const pA = allPropertiesCache[a];
-                const pB = allPropertiesCache[b];
-                if ((pB.isFeatured ? 1 : 0) !== (pA.isFeatured ? 1 : 0)) {
-                    return (pB.isFeatured ? 1 : 0) - (pA.isFeatured ? 1 : 0);
-                }
-                return (Number(pB.priority) || 0) - (Number(pA.priority) || 0);
-            });
+            const sortedKeys = keys.sort((a, b) => comparePropertiesForFrontline(allPropertiesCache[a], allPropertiesCache[b]));
 
             const filteredKeys = sortedKeys.filter(key => {
                 const prop = allPropertiesCache[key];
                 if (!prop) return false;
                 if (currentAdminListFilter === 'featured') return prop.isFeatured === true;
+                if (currentAdminListFilter === 'pinned') return isPropertyPinned(prop);
                 if (currentAdminListFilter === 'sale') return (prop.listingType || 'sale') === 'sale';
                 if (currentAdminListFilter === 'rent') return prop.listingType === 'rent';
                 if (currentAdminListFilter === 'sold') return prop.isSold === true;
@@ -1035,8 +1098,10 @@
                 const prop = allPropertiesCache[key];
                 const thumbImg = prop.coverImage || (prop.images && prop.images[0]) || prop.image || 'https://via.placeholder.com/60?text=BLAN';
                 const isRent = prop.listingType === 'rent';
+                const pinned = isPropertyPinned(prop);
                 const badgeText = isRent ? (prop.isSold ? 'تم التأجير' : 'إيجار') : (prop.isSold ? 'تم البيع' : 'بيع');
                 const badgeColor = prop.isSold ? '#dc3545' : '#198754';
+                const priorityText = pinned ? 'مثبّت بالواجهة' : (prop.isFeatured ? 'مميز يتصدر' : 'عادي');
 
                 const itemDiv = document.createElement('div');
                 itemDiv.className = 'property-list-item';
@@ -1045,16 +1110,19 @@
                         <img src="${thumbImg}" class="prop-thumb" alt="صورة">
                         <div class="prop-details">
                             <h4>
-                                ${prop.isFeatured ? '⭐ ' : ''}عقار #${prop.propertyId || '---'} (${prop.type || ''})
+                                ${pinned ? '📌 ' : ''}${prop.isFeatured ? '⭐ ' : ''}عقار #${prop.propertyId || '---'} (${prop.type || ''})
                                 <span style="color:${badgeColor}; font-size:0.75rem;">[${badgeText}]</span>
                             </h4>
                             <p>💰 ${prop.price || ''} | 📍 ${prop.location || ''}${prop.floor ? ` | 🏢 ${prop.floor}` : ''}</p>
-                            <p style="font-size:0.72rem; color:#888;">المساحة: ${prop.area || '-'} م² | الأولوية: ${prop.priority || 1}</p>
+                            <p style="font-size:0.72rem; color:#888;">المساحة: ${prop.area || '-'} م² | الظهور: ${priorityText}</p>
                         </div>
                     </div>
                     <div class="prop-actions">
                         <button class="btn-action btn-star ${prop.isFeatured ? 'starred' : ''}" type="button" onclick="toggleFeaturedQuick('${key}', ${!prop.isFeatured})">
                             ${prop.isFeatured ? '⭐ مميز' : '☆ تمييز'}
+                        </button>
+                        <button class="btn-action btn-pin ${pinned ? 'pinned' : ''}" type="button" onclick="togglePinQuick('${key}', ${!pinned})">
+                            ${pinned ? '📌 مثبّت' : '📍 تثبيت'}
                         </button>
                         <button class="btn-action btn-edit" type="button" onclick="startEdit('${key}')">تعديل</button>
                         <button class="btn-action btn-delete" type="button" onclick="deleteCloudProperty('${key}')">حذف</button>
@@ -1065,7 +1133,26 @@
         }
 
         window.toggleFeaturedQuick = function(key, newState) {
-            database.ref('properties/' + key + '/isFeatured').set(newState);
+            const updates = {
+                isFeatured: newState,
+                featuredAt: newState ? Date.now() : null,
+                sortScore: getEffectivePriorityScore({ ...(allPropertiesCache[key] || {}), isFeatured: newState, featuredAt: newState ? Date.now() : null })
+            };
+            database.ref('properties/' + key).update(updates);
+        };
+
+        window.togglePinQuick = function(key, shouldPin) {
+            const currentProp = allPropertiesCache[key] || {};
+            const now = Date.now();
+            const updates = {
+                isPinned: shouldPin,
+                priority: shouldPin ? 'pinned' : 'normal',
+                pinnedAt: shouldPin ? now : null,
+                isFeatured: shouldPin ? true : currentProp.isFeatured,
+                featuredAt: shouldPin ? now : (currentProp.featuredAt || null)
+            };
+            updates.sortScore = getEffectivePriorityScore({ ...currentProp, ...updates });
+            database.ref('properties/' + key).update(updates);
         };
 
         database.ref('properties').on('value', (snapshot) => {
@@ -1092,14 +1179,13 @@
             renderAdminPropertyList();
         });
 
-        database.ref('client_requests').on('value', (snapshot) => {
-            const requests = snapshot.val() || {};
-            const reqKeys = Object.keys(requests).reverse();
+        function renderClientRequests() {
+            const reqKeys = Object.keys(allClientRequestsCache).reverse();
             const container = document.getElementById('clientRequestsList');
 
             document.getElementById('statRequests').innerText = reqKeys.length;
             const badge = document.getElementById('tabClientBadge');
-            if (reqKeys.length > 0) {
+            if (reqKeys.length > 0 && !clientRequestsViewed) {
                 badge.style.display = 'inline-block';
                 badge.innerText = reqKeys.length;
             } else {
@@ -1113,16 +1199,20 @@
 
             container.innerHTML = '';
             reqKeys.forEach(k => {
-                const req = requests[k];
+                const req = allClientRequestsCache[k];
                 const cleanPhone = String(req.phone || '').replace(/[^0-9]/g, '');
                 const waText = encodeURIComponent(`مرحباً ${req.name || 'عميلنا العزيز'}، معك فريق بلان هاوس (BLAN HOUSE) بخصوص طلبك العقاري.`);
+                const isWaiting = req.waitingMatch === true;
 
                 const div = document.createElement('div');
-                div.className = 'client-request-card';
+                div.className = 'client-request-card' + (isWaiting ? ' waiting-match' : '');
                 div.innerHTML = `
                     <div class="client-request-header">
                         <strong>👤 ${req.name || 'عميل'} (${req.phone || ''})</strong>
-                        <span class="req-type-badge">${req.requestType || 'طلب عقار'}</span>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            ${isWaiting ? '<span class="waiting-status-tag">⏳ بانتظار التوافق</span>' : ''}
+                            <span class="req-type-badge">${req.requestType || 'طلب عقار'}</span>
+                        </div>
                     </div>
                     <div class="client-request-body">
                         ${req.propertyId ? `<div>🏢 <b>رقم العقار المطلوب:</b> #${req.propertyId}</div>` : ''}
@@ -1133,14 +1223,26 @@
                         ${req.notes ? `<div>📝 <b>مواصفات إضافية:</b> ${req.notes}</div>` : ''}
                         <div style="font-size:0.72rem; color:#888; margin-top:4px;">🕒 ${req.createdAt || ''}</div>
                     </div>
-                    <div style="display:flex; gap:8px; align-items:center;">
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                         <a href="https://wa.me/${cleanPhone}?text=${waText}" target="_blank" class="client-wa-link">💬 مراسلة عبر واتساب</a>
+                        <button type="button" class="btn-wait-match ${isWaiting ? 'active' : ''}" onclick="toggleWaitingMatch('${k}', ${!isWaiting})">
+                            ${isWaiting ? '✓ بانتظار التوافق' : '⏳ بانتظار التوافق'}
+                        </button>
                         <button type="button" class="btn-action btn-delete" onclick="deleteClientRequest('${k}')">حذف الطلب</button>
                     </div>
                 `;
                 container.appendChild(div);
             });
+        }
+
+        database.ref('client_requests').on('value', (snapshot) => {
+            allClientRequestsCache = snapshot.val() || {};
+            renderClientRequests();
         });
+
+        window.toggleWaitingMatch = function(key, nextState) {
+            database.ref('client_requests/' + key + '/waitingMatch').set(nextState);
+        };
 
         database.ref('clients').on('value', (snapshot) => {
             const clients = snapshot.val() || {};
@@ -1193,7 +1295,7 @@
 
             document.getElementById('isFeatured').checked = prop.isFeatured || false;
             document.getElementById('isSold').checked = prop.isSold || false;
-            document.getElementById('priority').value = prop.priority || 1;
+            document.getElementById('priority').value = isPropertyPinned(prop) ? 'pinned' : 'normal';
             document.getElementById('floor').value = prop.floor || '';
             document.getElementById('area').value = prop.area || '';
             document.getElementById('layout').value = prop.layout || '';
@@ -1229,13 +1331,9 @@
                 const sec = secretSnap.val() || {};
                 document.getElementById('ownerName').value = sec.ownerName || '';
                 document.getElementById('ownerPhone').value = sec.ownerPhone || '';
-                document.getElementById('photographer').value = sec.photographer || '';
-                document.getElementById('commission').value = sec.commission || '';
             } catch(e) {
                 document.getElementById('ownerName').value = '';
                 document.getElementById('ownerPhone').value = '';
-                document.getElementById('photographer').value = '';
-                document.getElementById('commission').value = '';
             }
 
             document.getElementById('lat').value = prop.lat || '';
@@ -1259,7 +1357,7 @@
             document.getElementById('editKey').value = '';
             document.getElementById('property-form').reset();
             document.getElementById('listingType').value = 'sale';
-            document.getElementById('priority').value = '1';
+            document.getElementById('priority').value = 'normal';
             toggleListingFields();
             selectedImagesBase64 = [];
             renderImagesPreview();
@@ -1309,14 +1407,29 @@
 
             try {
                 const editKey = document.getElementById('editKey').value;
+                const existingProp = editKey ? (allPropertiesCache[editKey] || {}) : {};
                 const listingType = document.getElementById('listingType').value;
+                const isFeatured = document.getElementById('isFeatured').checked;
+                const priorityChoice = document.getElementById('priority').value;
+                const isPinned = priorityChoice === 'pinned';
+                const now = Date.now();
+
+                const featuredAt = isFeatured
+                    ? (existingProp.isFeatured && existingProp.featuredAt ? existingProp.featuredAt : now)
+                    : null;
+                const pinnedAt = isPinned
+                    ? (isPropertyPinned(existingProp) && existingProp.pinnedAt ? existingProp.pinnedAt : now)
+                    : null;
 
                 const propertyData = {
                     propertyId: document.getElementById('propertyId').value.trim(),
                     listingType: listingType,
-                    isFeatured: document.getElementById('isFeatured').checked,
+                    isFeatured: isFeatured,
+                    featuredAt: featuredAt,
+                    isPinned: isPinned,
+                    pinnedAt: pinnedAt,
                     isSold: document.getElementById('isSold').checked,
-                    priority: parseInt(document.getElementById('priority').value) || 1,
+                    priority: isPinned ? 'pinned' : 'normal',
                     type: document.getElementById('type').value,
                     floor: document.getElementById('floor').value.trim(),
                     area: document.getElementById('area').value.trim(),
@@ -1332,8 +1445,9 @@
                     imagesCount: selectedImagesBase64.length,
                     lat: parseFloat(lat),
                     lng: parseFloat(lng),
-                    updatedAt: Date.now()
+                    updatedAt: now
                 };
+                propertyData.sortScore = getEffectivePriorityScore(propertyData);
 
                 const imagesData = {
                     images: selectedImagesBase64
@@ -1342,9 +1456,7 @@
                 const secretData = {
                     propertyId: document.getElementById('propertyId').value.trim(),
                     ownerName: document.getElementById('ownerName').value.trim(),
-                    ownerPhone: document.getElementById('ownerPhone').value.trim(),
-                    photographer: document.getElementById('photographer').value.trim(),
-                    commission: document.getElementById('commission').value.trim()
+                    ownerPhone: document.getElementById('ownerPhone').value.trim()
                 };
 
                 if (editKey) {
@@ -1354,7 +1466,8 @@
                     alert("✨ تم تحديث العقار ونشره سحابياً بنجاح!");
                     cancelEdit();
                 } else {
-                    propertyData.createdAt = Date.now();
+                    propertyData.createdAt = now;
+                    propertyData.sortScore = getEffectivePriorityScore(propertyData);
                     const newRef = database.ref('properties').push();
                     const newKey = newRef.key;
                     await newRef.set(propertyData);
