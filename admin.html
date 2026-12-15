@@ -61,7 +61,6 @@
             padding-bottom: 50px;
         }
 
-        /* شريط الإحصائيات السريعة */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -92,7 +91,6 @@
             margin-top: 2px;
         }
 
-        /* تبويبات التنقل الرئيسية */
         .admin-nav-tabs {
             display: flex;
             gap: 8px;
@@ -187,7 +185,6 @@
             border-color: var(--primary-green);
         }
 
-        /* صندوق البحث الجانبي برقم العقار */
         .seller-quick-search {
             display: flex;
             gap: 8px;
@@ -217,7 +214,6 @@
             cursor: pointer;
         }
 
-        /* مربعات الخيارات المميزة */
         .status-toggles-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -392,7 +388,6 @@
             display: none;
         }
 
-        /* فلاتر قائمة العقارات في لوحة المالك */
         .admin-list-filters {
             display: flex;
             gap: 6px;
@@ -475,7 +470,6 @@
         .btn-star { background-color: #e9ecef; color: #333; }
         .btn-star.starred { background-color: #ffecb3; color: #856404; border: 1px solid #ffc107; }
 
-        /* بطاقات طلبات العملاء */
         .client-request-card {
             background: #f9fbf9;
             border: 1px solid #dce5dc;
@@ -535,7 +529,6 @@
     </header>
 
     <div class="main-container">
-        <!-- شريط الإحصائيات السريعة -->
         <div class="stats-grid">
             <div class="stat-box">
                 <div class="stat-num" id="statTotal">0</div>
@@ -555,14 +548,12 @@
             </div>
         </div>
 
-        <!-- تبويبات التنقل -->
         <div class="admin-nav-tabs">
             <button type="button" class="admin-nav-btn active" id="navTabForm" onclick="switchAdminTab('form')">➕ إضافة / تعديل</button>
             <button type="button" class="admin-nav-btn" id="navTabList" onclick="switchAdminTab('list')">🏢 العقارات (<span id="tabListCount">0</span>)</button>
             <button type="button" class="admin-nav-btn" id="navTabClients" onclick="switchAdminTab('clients')">📩 العملاء <span class="badge-count" id="tabClientBadge" style="display:none;">0</span></button>
         </div>
 
-        <!-- التبويب 1: نموذج الإضافة والتعديل -->
         <div id="section-form" class="tab-section active">
             <div class="seller-quick-search">
                 <input type="text" id="sellerSearchInput" placeholder="بحث سريع للتعديل برقم العقار..." onkeypress="if(event.key==='Enter') searchSellerByPropertyId()">
@@ -591,7 +582,6 @@
                         </div>
                     </div>
 
-                    <!-- خيارات التمييز والحالة -->
                     <div class="status-toggles-grid">
                         <label class="toggle-box featured">
                             <input type="checkbox" id="isFeatured" style="width: 17px; height: 17px;">
@@ -736,7 +726,6 @@
             </form>
         </div>
 
-        <!-- التبويب 2: قائمة العقارات المنشورة -->
         <div id="section-list" class="tab-section">
             <div class="card">
                 <div class="card-title">إدارة العقارات المنشورة</div>
@@ -753,7 +742,6 @@
             </div>
         </div>
 
-        <!-- التبويب 3: طلبات العملاء والعملاء المسجلين -->
         <div id="section-clients" class="tab-section">
             <div class="card">
                 <div class="card-title">
@@ -1139,9 +1127,10 @@
                     <div class="client-request-body">
                         ${req.propertyId ? `<div>🏢 <b>رقم العقار المطلوب:</b> #${req.propertyId}</div>` : ''}
                         ${req.listingType ? `<div>📋 <b>نوع الطلب:</b> ${req.listingType === 'rent' ? 'استئجار' : 'شراء'} - ${req.propertyType || 'الكل'}</div>` : ''}
+                        ${req.floor ? `<div>🏢 <b>الطابق المطلوب:</b> ${req.floor}</div>` : ''}
                         ${req.areaLocation ? `<div>📍 <b>المنطقة المطلوبة:</b> ${req.areaLocation}</div>` : ''}
                         ${req.budget ? `<div>💰 <b>الميزانية:</b> ${req.budget}</div>` : ''}
-                        ${req.notes ? `<div>📝 <b>تفاصيل إضافية:</b> ${req.notes}</div>` : ''}
+                        ${req.notes ? `<div>📝 <b>مواصفات إضافية:</b> ${req.notes}</div>` : ''}
                         <div style="font-size:0.72rem; color:#888; margin-top:4px;">🕒 ${req.createdAt || ''}</div>
                     </div>
                     <div style="display:flex; gap:8px; align-items:center;">
