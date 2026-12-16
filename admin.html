@@ -976,11 +976,27 @@
 
     <script>
         const SECRET_PASSWORD = "010101";
-        let userPass = prompt("أدخل كلمة السر لدخول لوحة المالك:");
-        if (userPass !== SECRET_PASSWORD) {
-            alert("كلمة السر خاطئة!");
-            document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>غير مصرح بالدخول</h2>";
+        const OWNER_SESSION_KEY = "blan_owner_authenticated_session_v1";
+        const OWNER_DRAFT_KEY = "blan_owner_property_draft_v1";
+
+        function ensureOwnerAuthenticated() {
+            if (sessionStorage.getItem(OWNER_SESSION_KEY) === "true" || localStorage.getItem(OWNER_SESSION_KEY) === "true") {
+                sessionStorage.setItem(OWNER_SESSION_KEY, "true");
+                localStorage.setItem(OWNER_SESSION_KEY, "true");
+                return true;
+            }
+            let userPass = prompt("أدخل كلمة السر لدخول لوحة المالك:");
+            if (userPass !== SECRET_PASSWORD) {
+                alert("كلمة السر خاطئة!");
+                document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>غير مصرح بالدخول</h2>";
+                return false;
+            }
+            sessionStorage.setItem(OWNER_SESSION_KEY, "true");
+            localStorage.setItem(OWNER_SESSION_KEY, "true");
+            return true;
         }
+
+        const isOwnerAuthed = ensureOwnerAuthenticated();
 
         const READ_STORAGE_KEY = 'blan_owner_seen_requests_v1';
         let mapPicker, currentMarker = null;
@@ -992,6 +1008,7 @@
 
         let installmentUnitsData = [];
         let investmentUnitsData = [];
+        let isRestoringDraft = false;
 
         function createEmptyInstallmentUnit() {
             return {
@@ -1024,6 +1041,129 @@
             };
         }
 
+        function savePropertyDraftToStorage() {
+            if (!isOwnerAuthed || isRestoringDraft) return;
+            const formEl = document.getElementById('property-form');
+            if (!formEl) return;
+
+            const draftObj = {
+                editKey: document.getElementById('editKey').value || '',
+                propertyId: document.getElementById('propertyId').value || '',
+                listingType: document.getElementById('listingType').value || 'sale',
+                isFeatured: Boolean(document.getElementById('isFeatured').checked),
+                isSold: Boolean(document.getElementById('isSold').checked),
+                type: document.getElementById('type').value || '',
+                priority: document.getElementById('priority').value || 'normal',
+                area: document.getElementById('area').value || '',
+                floor: document.getElementById('floor').value || '',
+                layout: document.getElementById('layout').value || '',
+                legalStatus: document.getElementById('legalStatus').value || 'طابو أخضر',
+                price: document.getElementById('price').value || '',
+                investmentFinalPrice: document.getElementById('investmentFinalPrice').value || '',
+                bazarStatus: document.getElementById('bazarStatus').value || 'قابل للتفاوض (في بازار)',
+                location: document.getElementById('location').value || '',
+                notes: document.getElementById('notes').value || '',
+                expectedProfit: document.getElementById('expectedProfit').value || '',
+                instagramVideoUrl: document.getElementById('instagramVideoUrl').value || '',
+                whatsappNumber: document.getElementById('whatsappNumber').value || '963949041251',
+                googleMapsUrl: document.getElementById('googleMapsUrlInput').value || '',
+                lat: document.getElementById('lat').value || '',
+                lng: document.getElementById('lng').value || '',
+                ownerName: document.getElementById('ownerName').value || '',
+                ownerPhone: document.getElementById('ownerPhone').value || '',
+                installmentUnitsData: installmentUnitsData,
+                investmentUnitsData: investmentUnitsData,
+                selectedImagesBase64: selectedImagesBase64
+            };
+
+            try {
+                localStorage.setItem(OWNER_DRAFT_KEY, JSON.stringify(draftObj));
+            } catch (_) {
+                try {
+                    const lightweightDraft = Object.assign({}, draftObj, { selectedImagesBase64: [] });
+                    localStorage.setItem(OWNER_DRAFT_KEY, JSON.stringify(lightweightDraft));
+                } catch (__) {}
+            }
+        }
+
+        function clearPropertyDraftFromStorage() {
+            try {
+                localStorage.removeItem(OWNER_DRAFT_KEY);
+            } catch (_) {}
+        }
+
+        function restorePropertyDraftFromStorage() {
+            if (!isOwnerAuthed) return;
+            let raw = null;
+            try {
+                raw = localStorage.getItem(OWNER_DRAFT_KEY);
+            } catch (_) {}
+            if (!raw) return;
+
+            let draftObj = null;
+            try {
+                draftObj = JSON.parse(raw);
+            } catch (_) {
+                return;
+            }
+            if (!draftObj || typeof draftObj !== 'object') return;
+
+            isRestoringDraft = true;
+            try {
+                document.getElementById('editKey').value = draftObj.editKey || '';
+                document.getElementById('propertyId').value = draftObj.propertyId || '';
+                document.getElementById('listingType').value = draftObj.listingType || 'sale';
+
+                installmentUnitsData = Array.isArray(draftObj.installmentUnitsData) && draftObj.installmentUnitsData.length > 0
+                    ? JSON.parse(JSON.stringify(draftObj.installmentUnitsData))
+                    : [createEmptyInstallmentUnit()];
+
+                investmentUnitsData = Array.isArray(draftObj.investmentUnitsData) && draftObj.investmentUnitsData.length > 0
+                    ? JSON.parse(JSON.stringify(draftObj.investmentUnitsData))
+                    : [createEmptyInvestmentUnit(draftObj.type || 'أرض')];
+
+                toggleListingFields(draftObj.type || null);
+
+                document.getElementById('isFeatured').checked = Boolean(draftObj.isFeatured);
+                document.getElementById('isSold').checked = Boolean(draftObj.isSold);
+                document.getElementById('priority').value = draftObj.priority || 'normal';
+                document.getElementById('area').value = draftObj.area || '';
+                document.getElementById('floor').value = draftObj.floor || '';
+                document.getElementById('layout').value = draftObj.layout || '';
+                document.getElementById('legalStatus').value = draftObj.legalStatus || 'طابو أخضر';
+                document.getElementById('price').value = draftObj.price || '';
+                document.getElementById('investmentFinalPrice').value = draftObj.investmentFinalPrice || '';
+                document.getElementById('bazarStatus').value = draftObj.bazarStatus || 'قابل للتفاوض (في بازار)';
+                document.getElementById('location').value = draftObj.location || '';
+                document.getElementById('notes').value = draftObj.notes || '';
+                document.getElementById('expectedProfit').value = draftObj.expectedProfit || '';
+                document.getElementById('instagramVideoUrl').value = draftObj.instagramVideoUrl || '';
+                document.getElementById('whatsappNumber').value = draftObj.whatsappNumber || '963949041251';
+                document.getElementById('googleMapsUrlInput').value = draftObj.googleMapsUrl || '';
+                document.getElementById('lat').value = draftObj.lat || '';
+                document.getElementById('lng').value = draftObj.lng || '';
+                document.getElementById('ownerName').value = draftObj.ownerName || '';
+                document.getElementById('ownerPhone').value = draftObj.ownerPhone || '';
+
+                if (Array.isArray(draftObj.selectedImagesBase64) && draftObj.selectedImagesBase64.length > 0) {
+                    selectedImagesBase64 = [...draftObj.selectedImagesBase64];
+                    renderImagesPreview();
+                }
+
+                if (draftObj.lat && draftObj.lng) {
+                    setPickedCoordinates(draftObj.lat, draftObj.lng, 15);
+                }
+
+                if (draftObj.editKey) {
+                    document.getElementById('formTitleText').innerText = "تعديل العقار السحابي (رقم: " + (draftObj.propertyId || '') + ")";
+                    document.getElementById('submitBtn').innerText = "تحديث العقار على السحاب 🔄";
+                    document.getElementById('cancelEditBtn').style.display = 'block';
+                }
+            } finally {
+                isRestoringDraft = false;
+            }
+        }
+
         function markAllRequestsAsRead() {
             const keys = Object.keys(allClientRequestsCache);
             let maxTime = Date.now();
@@ -1043,6 +1183,7 @@
         }
 
         function switchAdminTab(tabName) {
+            savePropertyDraftToStorage();
             document.querySelectorAll('.admin-nav-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
 
@@ -1189,6 +1330,7 @@
                 typeSelect.value = selectedTypeValue;
             }
             handlePropertyTypeChange();
+            savePropertyDraftToStorage();
         }
 
         function handlePropertyTypeChange() {
@@ -1198,6 +1340,7 @@
             if (listingType === 'investment' && addBtn) {
                 addBtn.innerText = `➕ إضافة ${selectedType} إضافي`;
             }
+            savePropertyDraftToStorage();
         }
 
         function renderInstallmentUnits() {
@@ -1333,22 +1476,28 @@
         window.addInstallmentUnit = function() {
             installmentUnitsData.push(createEmptyInstallmentUnit());
             renderInstallmentUnits();
+            savePropertyDraftToStorage();
         };
 
         window.removeInstallmentUnit = function(idx) {
             if (installmentUnitsData.length <= 1) return;
             installmentUnitsData.splice(idx, 1);
             renderInstallmentUnits();
+            savePropertyDraftToStorage();
         };
 
         window.updateInstallmentField = function(idx, field, val) {
-            if (installmentUnitsData[idx]) installmentUnitsData[idx][field] = val;
+            if (installmentUnitsData[idx]) {
+                installmentUnitsData[idx][field] = val;
+                savePropertyDraftToStorage();
+            }
         };
 
         window.toggleFirstPayment = function(idx) {
             if (!installmentUnitsData[idx]) return;
             installmentUnitsData[idx].firstPaymentOpen = !installmentUnitsData[idx].firstPaymentOpen;
             renderInstallmentUnits();
+            savePropertyDraftToStorage();
         };
 
         window.addNextPayment = function(idx, stepNum) {
@@ -1360,6 +1509,7 @@
                 installmentUnitsData[idx].thirdPaymentVisible = true;
             }
             renderInstallmentUnits();
+            savePropertyDraftToStorage();
         };
 
         window.removePaymentStep = function(idx, stepNum) {
@@ -1377,6 +1527,7 @@
                 installmentUnitsData[idx].thirdPaymentNote = '';
             }
             renderInstallmentUnits();
+            savePropertyDraftToStorage();
         };
 
         function renderInvestmentUnits() {
@@ -1435,16 +1586,21 @@
             const currentType = document.getElementById('type').value;
             investmentUnitsData.push(createEmptyInvestmentUnit(currentType));
             renderInvestmentUnits();
+            savePropertyDraftToStorage();
         };
 
         window.removeInvestmentUnit = function(idx) {
             if (investmentUnitsData.length <= 1) return;
             investmentUnitsData.splice(idx, 1);
             renderInvestmentUnits();
+            savePropertyDraftToStorage();
         };
 
         window.updateInvestmentField = function(idx, field, val) {
-            if (investmentUnitsData[idx]) investmentUnitsData[idx][field] = val;
+            if (investmentUnitsData[idx]) {
+                investmentUnitsData[idx][field] = val;
+                savePropertyDraftToStorage();
+            }
         };
 
         function setPickedCoordinates(lat, lng, zoomLevel = 16, statusMsg = '') {
@@ -1467,6 +1623,7 @@
                 statusEl.innerText = statusMsg;
                 statusEl.style.color = '#198754';
             }
+            savePropertyDraftToStorage();
             return true;
         }
 
@@ -1475,6 +1632,7 @@
             const statusEl = document.getElementById('gmapsExtractStatus');
             if (!url) {
                 if (statusEl) statusEl.innerText = '';
+                savePropertyDraftToStorage();
                 return;
             }
 
@@ -1489,6 +1647,7 @@
                 if (ok) return;
             }
 
+            savePropertyDraftToStorage();
             if (statusEl) {
                 statusEl.style.color = '#856404';
                 statusEl.innerText = '⚠️ الرابط مختصر أو لا يحمل إحداثيات مباشرة؛ يمكنك تحديد النقطة مباشرة على الخريطة أو إدخال الإحداثيات لضمان الدقة.';
@@ -1580,8 +1739,23 @@
         };
 
         window.onload = function() {
+            if (!isOwnerAuthed) return;
             initPickerMap();
             toggleListingFields();
+            restorePropertyDraftFromStorage();
+
+            const formEl = document.getElementById('property-form');
+            if (formEl) {
+                formEl.addEventListener('input', savePropertyDraftToStorage);
+                formEl.addEventListener('change', savePropertyDraftToStorage);
+            }
+            window.addEventListener('beforeunload', savePropertyDraftToStorage);
+            window.addEventListener('pagehide', savePropertyDraftToStorage);
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'hidden') {
+                    savePropertyDraftToStorage();
+                }
+            });
         };
 
         const firebaseConfig = {
@@ -1630,6 +1804,7 @@
                 if (compressedBase64) selectedImagesBase64.push(compressedBase64);
             }
             renderImagesPreview();
+            savePropertyDraftToStorage();
         }
 
         function renderImagesPreview() {
@@ -1658,11 +1833,13 @@
             const chosen = selectedImagesBase64.splice(index, 1)[0];
             selectedImagesBase64.unshift(chosen);
             renderImagesPreview();
+            savePropertyDraftToStorage();
         };
 
         window.removeImage = function(index) {
             selectedImagesBase64.splice(index, 1);
             renderImagesPreview();
+            savePropertyDraftToStorage();
         };
 
         window.filterAdminList = function(filterType, btn) {
@@ -1917,79 +2094,86 @@
 
             switchAdminTab('form');
 
-            document.getElementById('editKey').value = key;
-            document.getElementById('propertyId').value = prop.propertyId || '';
-            document.getElementById('listingType').value = prop.listingType || 'sale';
-            installmentUnitsData = Array.isArray(prop.installmentUnits) && prop.installmentUnits.length > 0
-                ? JSON.parse(JSON.stringify(prop.installmentUnits))
-                : [createEmptyInstallmentUnit()];
-            investmentUnitsData = Array.isArray(prop.investmentUnits) && prop.investmentUnits.length > 0
-                ? JSON.parse(JSON.stringify(prop.investmentUnits))
-                : [createEmptyInvestmentUnit(prop.type || 'أرض')];
-
-            toggleListingFields(prop.type || (prop.listingType === 'rent' ? 'استئجار عقار سكني' : 'شقة سوبر ديلوكس'));
-
-            document.getElementById('isFeatured').checked = prop.isFeatured || false;
-            document.getElementById('isSold').checked = prop.isSold || false;
-            document.getElementById('priority').value = isPropertyPinned(prop) ? 'pinned' : 'normal';
-            document.getElementById('floor').value = prop.floor || '';
-            document.getElementById('area').value = prop.area || '';
-            document.getElementById('layout').value = prop.layout || '';
-            document.getElementById('legalStatus').value = prop.legalStatus || 'طابو أخضر';
-            document.getElementById('price').value = prop.price || '';
-            document.getElementById('investmentFinalPrice').value = prop.investmentFinalPrice || prop.price || '';
-            document.getElementById('bazarStatus').value = prop.bazarStatus || 'قابل للتفاوض (في بازار)';
-            document.getElementById('location').value = prop.location || '';
-            document.getElementById('notes').value = prop.notes || '';
-            document.getElementById('expectedProfit').value = prop.expectedProfit || '';
-            document.getElementById('googleMapsUrlInput').value = prop.googleMapsUrl || '';
-            document.getElementById('instagramVideoUrl').value = prop.instagramVideoUrl || '';
-            document.getElementById('whatsappNumber').value = prop.whatsappNumber || '963949041251';
-            
+            isRestoringDraft = true;
             try {
-                const imgSnap = await database.ref('property_images/' + key).once('value');
-                const imgData = imgSnap.val();
-                selectedImagesBase64 = [];
-                if (imgData && imgData.images) {
-                    selectedImagesBase64 = [...imgData.images];
-                } else if (prop.images) {
-                    selectedImagesBase64 = [...prop.images];
-                } else if (prop.coverImage) {
-                    selectedImagesBase64 = [prop.coverImage];
-                } else if (prop.image) {
-                    selectedImagesBase64 = [prop.image];
+                document.getElementById('editKey').value = key;
+                document.getElementById('propertyId').value = prop.propertyId || '';
+                document.getElementById('listingType').value = prop.listingType || 'sale';
+                installmentUnitsData = Array.isArray(prop.installmentUnits) && prop.installmentUnits.length > 0
+                    ? JSON.parse(JSON.stringify(prop.installmentUnits))
+                    : [createEmptyInstallmentUnit()];
+                investmentUnitsData = Array.isArray(prop.investmentUnits) && prop.investmentUnits.length > 0
+                    ? JSON.parse(JSON.stringify(prop.investmentUnits))
+                    : [createEmptyInvestmentUnit(prop.type || 'أرض')];
+
+                toggleListingFields(prop.type || (prop.listingType === 'rent' ? 'استئجار عقار سكني' : 'شقة سوبر ديلوكس'));
+
+                document.getElementById('isFeatured').checked = prop.isFeatured || false;
+                document.getElementById('isSold').checked = prop.isSold || false;
+                document.getElementById('priority').value = isPropertyPinned(prop) ? 'pinned' : 'normal';
+                document.getElementById('floor').value = prop.floor || '';
+                document.getElementById('area').value = prop.area || '';
+                document.getElementById('layout').value = prop.layout || '';
+                document.getElementById('legalStatus').value = prop.legalStatus || 'طابو أخضر';
+                document.getElementById('price').value = prop.price || '';
+                document.getElementById('investmentFinalPrice').value = prop.investmentFinalPrice || prop.price || '';
+                document.getElementById('bazarStatus').value = prop.bazarStatus || 'قابل للتفاوض (في بازار)';
+                document.getElementById('location').value = prop.location || '';
+                document.getElementById('notes').value = prop.notes || '';
+                document.getElementById('expectedProfit').value = prop.expectedProfit || '';
+                document.getElementById('googleMapsUrlInput').value = prop.googleMapsUrl || '';
+                document.getElementById('instagramVideoUrl').value = prop.instagramVideoUrl || '';
+                document.getElementById('whatsappNumber').value = prop.whatsappNumber || '963949041251';
+                
+                try {
+                    const imgSnap = await database.ref('property_images/' + key).once('value');
+                    const imgData = imgSnap.val();
+                    selectedImagesBase64 = [];
+                    if (imgData && imgData.images) {
+                        selectedImagesBase64 = [...imgData.images];
+                    } else if (prop.images) {
+                        selectedImagesBase64 = [...prop.images];
+                    } else if (prop.coverImage) {
+                        selectedImagesBase64 = [prop.coverImage];
+                    } else if (prop.image) {
+                        selectedImagesBase64 = [prop.image];
+                    }
+                    renderImagesPreview();
+                } catch(e) {
+                    selectedImagesBase64 = [];
+                    renderImagesPreview();
                 }
-                renderImagesPreview();
-            } catch(e) {
-                selectedImagesBase64 = [];
-                renderImagesPreview();
+
+                try {
+                    const secretSnap = await database.ref('secret_properties/' + key).once('value');
+                    const sec = secretSnap.val() || {};
+                    document.getElementById('ownerName').value = sec.ownerName || '';
+                    document.getElementById('ownerPhone').value = sec.ownerPhone || '';
+                } catch(e) {
+                    document.getElementById('ownerName').value = '';
+                    document.getElementById('ownerPhone').value = '';
+                }
+
+                document.getElementById('lat').value = prop.lat || '';
+                document.getElementById('lng').value = prop.lng || '';
+
+                if (prop.lat && prop.lng) {
+                    setPickedCoordinates(prop.lat, prop.lng, 15);
+                }
+
+                document.getElementById('formTitleText').innerText = "تعديل العقار السحابي (رقم: " + prop.propertyId + ")";
+                document.getElementById('submitBtn').innerText = "تحديث العقار على السحاب 🔄";
+                document.getElementById('cancelEditBtn').style.display = 'block';
+            } finally {
+                isRestoringDraft = false;
             }
 
-            try {
-                const secretSnap = await database.ref('secret_properties/' + key).once('value');
-                const sec = secretSnap.val() || {};
-                document.getElementById('ownerName').value = sec.ownerName || '';
-                document.getElementById('ownerPhone').value = sec.ownerPhone || '';
-            } catch(e) {
-                document.getElementById('ownerName').value = '';
-                document.getElementById('ownerPhone').value = '';
-            }
-
-            document.getElementById('lat').value = prop.lat || '';
-            document.getElementById('lng').value = prop.lng || '';
-
-            if (prop.lat && prop.lng) {
-                setPickedCoordinates(prop.lat, prop.lng, 15);
-            }
-
-            document.getElementById('formTitleText').innerText = "تعديل العقار السحابي (رقم: " + prop.propertyId + ")";
-            document.getElementById('submitBtn').innerText = "تحديث العقار على السحاب 🔄";
-            document.getElementById('cancelEditBtn').style.display = 'block';
-
+            savePropertyDraftToStorage();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         window.cancelEdit = function() {
+            clearPropertyDraftFromStorage();
             document.getElementById('editKey').value = '';
             document.getElementById('property-form').reset();
             document.getElementById('listingType').value = 'sale';
@@ -2013,6 +2197,7 @@
                 mapPicker.removeLayer(currentMarker);
                 currentMarker = null;
             }
+            clearPropertyDraftFromStorage();
         };
 
         window.deleteCloudProperty = function(key) {
@@ -2138,6 +2323,7 @@
                     await database.ref('properties/' + editKey).update(propertyData);
                     await database.ref('property_images/' + editKey).set(imagesData);
                     await database.ref('secret_properties/' + editKey).set(secretData);
+                    clearPropertyDraftFromStorage();
                     alert("✨ تم تحديث العقار ونشره سحابياً بنجاح!");
                     cancelEdit();
                 } else {
@@ -2148,6 +2334,7 @@
                     await newRef.set(propertyData);
                     await database.ref('property_images/' + newKey).set(imagesData);
                     await database.ref('secret_properties/' + newKey).set(secretData);
+                    clearPropertyDraftFromStorage();
                     
                     alert("☁️🚀 تم حفظ ونشر العقار على السحاب بنجاح!");
                     cancelEdit();
