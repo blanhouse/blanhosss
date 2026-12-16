@@ -23,8 +23,8 @@
     </script>
 
     <title>بلان هاوس | BLAN HOUSE</title>
-    <meta name="description" content="بلان هاوس — عروض عقارية للبيع والإيجار في جميع محافظات سوريا وأريافها مع واجهة تفاصيل متكاملة وخريطة تفاعلية." />
-    <meta name="keywords" content="بلان هاوس, عقارات سوريا, شقق دمشق, ريف دمشق, بيع عقارات, إيجار عقارات">
+    <meta name="description" content="بلان هاوس — عروض عقارية للبيع والإيجار والتقسيط والفرص الاستثمارية في جميع محافظات سوريا وأريافها مع واجهة تفاصيل متكاملة وخريطة تفاعلية." />
+    <meta name="keywords" content="بلان هاوس, عقارات سوريا, شقق دمشق, ريف دمشق, بيع عقارات, إيجار عقارات, عروض للتقسيط, فرص استثمارية">
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
@@ -72,7 +72,6 @@
             overflow: hidden;
         }
 
-        /* عزل كامل بين الأقسام لمنع أي تداخل أو لقلقة على الجوال */
         body.in-map-view .hero-map-banner,
         body.in-map-view .filter-box,
         body.in-map-view .results-bar,
@@ -117,7 +116,6 @@
             vertical-align: middle;
         }
 
-        /* الهيدر الرئيسي الموحد */
         .main-header {
             position: sticky;
             top: 0;
@@ -255,7 +253,6 @@
             display: none;
         }
 
-        /* شريط الخروج المرافق عند فتح المفضلة */
         .fav-exit-banner {
             display: none;
             background: var(--olive-dark);
@@ -319,7 +316,6 @@
             display: inline-flex;
         }
 
-        /* بانر إشعار العروض الجديدة المطابقة */
         .match-alert-banner {
             display: none;
             background: var(--gold-soft);
@@ -340,7 +336,6 @@
             color: var(--olive-primary);
         }
 
-        /* بانر مشاهدة العقارات على الخريطة البارز والكبير في واجهة التصفح */
         .hero-map-banner {
             background: linear-gradient(135deg, var(--olive-primary) 0%, var(--olive-dark) 100%);
             border: 1.5px solid var(--gold-accent);
@@ -393,7 +388,6 @@
             transform: scale(1.02);
         }
 
-        /* الصفحة الرئيسية للعروض */
         #homeListingsSection {
             max-width: 1220px;
             margin: 0 auto;
@@ -411,9 +405,15 @@
 
         .mode-switch-row {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 7px;
             margin-bottom: 14px;
+        }
+
+        @media (max-width: 760px) {
+            .mode-switch-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
         }
 
         .mode-option {
@@ -423,10 +423,11 @@
             border: 1px solid var(--border-line);
             background: var(--olive-tint);
             color: var(--olive-primary);
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.16s ease;
+            white-space: nowrap;
         }
 
         .mode-option.active {
@@ -435,7 +436,6 @@
             border-color: var(--olive-primary);
         }
 
-        /* صندوق موحد يضم المنطقة ونوع العقار وزر البحث في المنتصف ثم السعر بالدولار */
         .unified-search-cluster {
             background: #f8faf7;
             border: 1.5px solid var(--border-line);
@@ -443,6 +443,7 @@
             padding: 12px;
         }
 
+        /* صف واحد للحقول الثلاثة: المنطقة / نوع العقار / السعر بالدولار */
         .filters-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -450,15 +451,14 @@
             align-items: end;
         }
 
-        .filter-center-action-wrap {
-            grid-column: 1 / -1;
+        .filter-bottom-search-wrap {
+            margin-top: 12px;
             display: flex;
             justify-content: center;
-            margin: 2px 0;
         }
 
         .btn-search-centered {
-            min-width: 180px;
+            min-width: 190px;
             height: 40px;
             padding: 0 24px;
             border-radius: 10px;
@@ -567,7 +567,6 @@
             color: var(--olive-primary);
         }
 
-        /* شبكة العقارات: عقاران جنب بعض على الجوال */
         .cards-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -695,7 +694,6 @@
             }
         }
 
-        /* سطر نوع العقار والسعر: سطر واحد بدون التفاف، خط أكبر لنوع العقار، وفراغ واضح بينهما */
         .estate-top-line {
             display: flex;
             align-items: center;
@@ -778,7 +776,6 @@
             gap: 4px;
         }
 
-        /* أزرار البطاقة: التفاصيل والفيديو جنب بعض في سطر أول، والخريطة سطر كامل تحتهما بحجم وخط أكبر متوازن */
         .estate-actions {
             margin-top: auto;
             display: flex;
@@ -835,7 +832,6 @@
             border: 1px solid var(--gold-accent);
         }
 
-        /* أيقونة واتساب ثابتة ومستمرة للتواصل العام وترافق العميل في الرئيسية والخريطة وتختفي في التفاصيل */
         .floating-wa-btn {
             position: fixed;
             bottom: 18px;
@@ -863,7 +859,6 @@
             display: none !important;
         }
 
-        /* زر العودة إلى العروض أسفل القائمة الرئيسية */
         .bottom-back-wrap {
             margin-top: 28px;
             padding-top: 18px;
@@ -888,7 +883,6 @@
             box-shadow: var(--shadow-sm);
         }
 
-        /* صفحة تفاصيل العقار المستقلة */
         #detailViewSection {
             display: none;
             max-width: 960px;
@@ -1117,6 +1111,33 @@
             font-weight: 700;
         }
 
+        .detail-extra-box {
+            background: #f8faf7;
+            border: 1px solid var(--border-line);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .detail-extra-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--olive-primary);
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-line);
+            padding-bottom: 5px;
+        }
+
+        .detail-unit-subcard {
+            background: #ffffff;
+            border: 1px solid var(--border-line);
+            border-right: 3px solid var(--gold-accent);
+            border-radius: 9px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: 0.84rem;
+        }
+
         .detail-note-panel {
             background: var(--gold-soft);
             border-right: 4px solid var(--gold-accent);
@@ -1124,7 +1145,7 @@
             padding: 12px 14px;
             font-size: 0.88rem;
             color: var(--text-dark);
-            margin-bottom: 18px;
+            margin-bottom: 12px;
         }
 
         .detail-btns-row {
@@ -1163,7 +1184,6 @@
             color: #ffffff;
         }
 
-        /* الخريطة التفاعلية */
         #mapViewSection {
             display: none;
             position: relative;
@@ -1184,6 +1204,8 @@
             left: 12px;
             z-index: 999;
             display: inline-flex;
+            flex-wrap: wrap;
+            max-width: 62%;
             background: rgba(29, 47, 26, 0.94);
             border: 1px solid var(--gold-accent);
             border-radius: 10px;
@@ -1196,11 +1218,12 @@
             border: none;
             background: transparent;
             color: #ffffff;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            padding: 5px 10px;
+            padding: 5px 8px;
             border-radius: 7px;
             cursor: pointer;
+            white-space: nowrap;
         }
 
         .map-mode-pill.active {
@@ -1334,7 +1357,6 @@
             line-height: 1.1;
         }
 
-        /* النوافذ المنبثقة */
         .modal-bg {
             position: fixed;
             inset: 0;
@@ -1412,7 +1434,6 @@
             background: #ffffff;
         }
 
-        /* سطر واحد لنداء الدولة وتتمة رقم الواتساب */
         .phone-single-row {
             display: grid;
             grid-template-columns: 106px 1fr;
@@ -1555,7 +1576,6 @@
         </div>
     </header>
 
-    <!-- 1. القائمة الرئيسية للعروض والمفضلة -->
     <main id="homeListingsSection">
         <div id="favExitBanner" class="fav-exit-banner">
             <span class="fav-exit-title">العروض المحفوظة في المفضلة</span>
@@ -1586,6 +1606,8 @@
                 <button type="button" id="tabAll" class="mode-option active" onclick="setModeFilter('all')">الكل</button>
                 <button type="button" id="tabSale" class="mode-option" onclick="setModeFilter('sale')">للبيع</button>
                 <button type="button" id="tabRent" class="mode-option" onclick="setModeFilter('rent')">للإيجار</button>
+                <button type="button" id="tabInstallment" class="mode-option" onclick="setModeFilter('installment')">عروض للتقسيط</button>
+                <button type="button" id="tabInvestment" class="mode-option" onclick="setModeFilter('investment')">فرص استثمارية</button>
             </div>
 
             <div class="unified-search-cluster">
@@ -1604,17 +1626,17 @@
                         </select>
                     </div>
 
-                    <div class="filter-center-action-wrap">
-                        <button type="button" class="btn-search-centered" onclick="applyHomeSearchFilter()">
-                            <svg class="ico-sm"><use href="#i-search"></use></svg>
-                            <span>بحث</span>
-                        </button>
-                    </div>
-
-                    <div class="f-group" style="grid-column: 1 / -1;">
+                    <div class="f-group">
                         <label for="priceInput" id="priceLabel">السعر بالدولار ($)</label>
                         <input type="text" id="priceInput" placeholder="مثال: 1000 أو 10000 أو 100000" onkeydown="if(event.key==='Enter') applyHomeSearchFilter()">
                     </div>
+                </div>
+
+                <div class="filter-bottom-search-wrap">
+                    <button type="button" class="btn-search-centered" onclick="applyHomeSearchFilter()">
+                        <svg class="ico-sm"><use href="#i-search"></use></svg>
+                        <span>بحث</span>
+                    </button>
                 </div>
             </div>
 
@@ -1647,7 +1669,6 @@
         </div>
     </main>
 
-    <!-- 2. واجهة تفاصيل العقار المستقلة -->
     <section id="detailViewSection">
         <button type="button" class="floating-detail-back" onclick="goBackFromDetail()">
             <svg class="ico"><use href="#i-arrow-right"></use></svg>
@@ -1733,9 +1754,24 @@
                     </div>
                 </div>
 
+                <div id="dInstallmentBox" class="detail-extra-box" style="display:none;">
+                    <div class="detail-extra-title">تفاصيل خطة التقسيط والوحدات</div>
+                    <div id="dInstallmentUnitsList"></div>
+                </div>
+
+                <div id="dInvestmentBox" class="detail-extra-box" style="display:none;">
+                    <div class="detail-extra-title">تفاصيل الفرص الاستثمارية والعناصر</div>
+                    <div id="dInvestmentUnitsList"></div>
+                </div>
+
                 <div id="dNotesBox" class="detail-note-panel" style="display:none;">
                     <strong>ملاحظة:</strong>
                     <span id="dNotesContent"></span>
+                </div>
+
+                <div id="dExpectedProfitBox" class="detail-note-panel" style="display:none;">
+                    <strong>نسبة الربح المتوقعة:</strong>
+                    <span id="dExpectedProfitContent"></span>
                 </div>
 
                 <div class="detail-btns-row">
@@ -1758,12 +1794,13 @@
         </article>
     </section>
 
-    <!-- 3. الخريطة التفاعلية -->
     <section id="mapViewSection">
         <div id="mapModeSelector" class="map-mode-selector">
             <button type="button" id="mapOptAll" class="map-mode-pill active" onclick="setMapListingFilter('all')">الكل</button>
             <button type="button" id="mapOptSale" class="map-mode-pill" onclick="setMapListingFilter('sale')">للبيع</button>
             <button type="button" id="mapOptRent" class="map-mode-pill" onclick="setMapListingFilter('rent')">للإيجار</button>
+            <button type="button" id="mapOptInstallment" class="map-mode-pill" onclick="setMapListingFilter('installment')">عروض للتقسيط</button>
+            <button type="button" id="mapOptInvestment" class="map-mode-pill" onclick="setMapListingFilter('investment')">فرص استثمارية</button>
         </div>
 
         <div class="map-side-btns">
@@ -1774,6 +1811,10 @@
             <button type="button" class="map-btn-item" onclick="triggerMyLocation()">
                 <svg class="ico-sm"><use href="#i-target"></use></svg>
                 <span>موقعي</span>
+            </button>
+            <button type="button" id="mapCenterSingleBtn" class="map-btn-item" onclick="recenterSinglePropertyMap()" style="display:none;">
+                <svg class="ico-sm"><use href="#i-target"></use></svg>
+                <span>توسيط العقار</span>
             </button>
             <button type="button" id="mapBackToAllBtn" class="map-btn-item" onclick="openGeneralMap()" style="display:none;">
                 <svg class="ico-sm"><use href="#i-map"></use></svg>
@@ -1787,7 +1828,7 @@
         <div class="map-key-box">
             <div class="map-key-row">
                 <span class="key-ring-sale"></span>
-                <span>للبيع</span>
+                <span>للبيع / تقسيط / استثمار</span>
             </div>
             <div class="map-key-row">
                 <span class="key-ring-rent"></span>
@@ -1811,18 +1852,15 @@
         <div id="mapCanvas"></div>
     </section>
 
-    <!-- زر خروج مرافق عند التواجد داخل المفضلة -->
     <button type="button" class="floating-fav-exit" onclick="exitFavoritesView()">
         <svg class="ico"><use href="#i-arrow-right"></use></svg>
         <span>خروج</span>
     </button>
 
-    <!-- أيقونة واتساب ثابتة ومستمرة للتواصل العام (تظهر في الرئيسية والخريطة وتختفي في التفاصيل) -->
     <a id="floatingWhatsappBtn" href="https://wa.me/963949041251" target="_blank" class="floating-wa-btn" title="تواصل معنا عبر واتساب">
         <svg class="ico" style="width:26px;height:26px;"><use href="#i-wa"></use></svg>
     </a>
 
-    <!-- نافذة الفلتر المستقل الخاص بالخريطة -->
     <div id="mapFilterModal" class="modal-bg" onclick="if(event.target===this) closeMapFilterModal()">
         <div class="modal-panel">
             <button type="button" class="modal-close-x" onclick="closeMapFilterModal()">×</button>
@@ -1854,7 +1892,6 @@
         </div>
     </div>
 
-    <!-- نافذة متابعة العروض وحفظ الاهتمامات (بنفس السيستم الموحد) -->
     <div id="authModal" class="modal-bg" onclick="if(event.target===this) closeAuthModal()">
         <div class="modal-panel">
             <button type="button" class="modal-close-x" onclick="closeAuthModal()">×</button>
@@ -1879,6 +1916,8 @@
                     <select id="prefListingType">
                         <option value="sale">شراء</option>
                         <option value="rent">إيجار</option>
+                        <option value="installment">عروض للتقسيط</option>
+                        <option value="investment">فرص استثمارية</option>
                     </select>
                 </div>
 
@@ -1940,7 +1979,6 @@
         </div>
     </div>
 
-    <!-- نافذة طلب عقار (بنفس السيستم الموحد) -->
     <div id="requestModal" class="modal-bg" onclick="if(event.target===this) closeRequestModal()">
         <div class="modal-panel">
             <button type="button" class="modal-close-x" onclick="closeRequestModal()">×</button>
@@ -1964,6 +2002,8 @@
                     <select id="reqTypeMode">
                         <option value="sale" id="optSaleText">شراء</option>
                         <option value="rent" id="optRentText">إيجار</option>
+                        <option value="installment">عروض للتقسيط</option>
+                        <option value="investment">فرص استثمارية</option>
                     </select>
                 </div>
 
@@ -2021,44 +2061,16 @@
             );
 
         const SYRIA_14_REGIONS = [
-            "دمشق",
-            "ريف دمشق",
-            "حلب",
-            "ريف حلب",
-            "حمص",
-            "ريف حمص",
-            "حماة",
-            "ريف حماة",
-            "اللاذقية",
-            "ريف اللاذقية",
-            "طرطوس",
-            "ريف طرطوس",
-            "إدلب",
-            "ريف إدلب",
-            "درعا",
-            "ريف درعا",
-            "السويداء",
-            "ريف السويداء",
-            "القنيطرة",
-            "ريف القنيطرة",
-            "دير الزور",
-            "ريف دير الزور",
-            "الرقة",
-            "ريف الرقة",
-            "الحسكة",
-            "ريف الحسكة"
+            "دمشق", "ريف دمشق", "حلب", "ريف حلب", "حمص", "ريف حمص",
+            "حماة", "ريف حماة", "اللاذقية", "ريف اللاذقية", "طرطوس", "ريف طرطوس",
+            "إدلب", "ريف إدلب", "درعا", "ريف درعا", "السويداء", "ريف السويداء",
+            "القنيطرة", "ريف القنيطرة", "دير الزور", "ريف دير الزور",
+            "الرقة", "ريف الرقة", "الحسكة", "ريف الحسكة"
         ];
 
         const UNIFIED_PROPERTY_TYPES = [
-            "شقة",
-            "فيلا",
-            "بيت مستقل",
-            "مزرعة",
-            "محل تجاري",
-            "أرض",
-            "محضر",
-            "مشروع استثماري",
-            "عقار سكني"
+            "شقة", "فيلا", "بيت مستقل", "مزرعة", "محل تجاري",
+            "أرض", "محضر", "مشروع استثماري", "عقار سكني"
         ];
 
         const UNIFIED_FLOOR_OPTIONS = [
@@ -2156,17 +2168,8 @@
         let matchedKeysForAlert = [];
         let lastNotifiedMatchedCount = 0;
 
-        let appliedHomeFilter = {
-            region: '',
-            type: '',
-            price: ''
-        };
-
-        let appliedMapFilter = {
-            region: '',
-            type: '',
-            price: ''
-        };
+        let appliedHomeFilter = { region: '', type: '', price: '' };
+        let appliedMapFilter = { region: '', type: '', price: '' };
 
         let detailPhotos = [];
         let detailPhotoIndex = 0;
@@ -2179,6 +2182,7 @@
         let priceMarkersGroup = null;
         let singlePropMarker = null;
         let singlePropCircle = null;
+        let singlePropCoords = null;
         let userGeoPoint = null;
         let userGeoMarker = null;
         let userRadiusCircle = null;
@@ -2212,6 +2216,21 @@
             return Boolean(prop && (prop.isPinned === true || prop.priority === 'pinned' || Number(prop.priority) >= 1000));
         }
 
+        function getListingModeLabel(prop) {
+            const m = prop && prop.listingType ? prop.listingType : 'sale';
+            if (m === 'rent') return 'للإيجار';
+            if (m === 'installment') return 'عروض للتقسيط';
+            if (m === 'investment') return 'فرص استثمارية';
+            return 'للبيع';
+        }
+
+        function getSoldStatusLabel(prop) {
+            const m = prop && prop.listingType ? prop.listingType : 'sale';
+            if (m === 'rent') return 'تم التأجير';
+            if (m === 'installment') return 'تم بيع المشروع كامل';
+            return 'تم البيع';
+        }
+
         function parsePriceNumber(rawPrice) {
             if (rawPrice === undefined || rawPrice === null) return NaN;
             const s = String(rawPrice).trim();
@@ -2224,14 +2243,10 @@
             }
 
             const mMatch = s.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:m|مليون)\b/i);
-            if (mMatch) {
-                return parseFloat(mMatch[1]) * 1000000;
-            }
+            if (mMatch) return parseFloat(mMatch[1]) * 1000000;
 
             const kMatch = s.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:k|كيه)\b/i);
-            if (kMatch) {
-                return parseFloat(kMatch[1]) * 1000;
-            }
+            if (kMatch) return parseFloat(kMatch[1]) * 1000;
 
             const cleaned = s.replace(/,/g, '').replace(/[^0-9.]/g, '');
             const num = parseFloat(cleaned);
@@ -2269,14 +2284,8 @@
         function formatMapCompactDollar(rawPrice) {
             const num = parsePriceNumber(rawPrice);
             if (!isNaN(num)) {
-                if (num >= 1000000) {
-                    const mVal = Number((num / 1000000).toFixed(2));
-                    return `${mVal}M`;
-                }
-                if (num >= 1000) {
-                    const kVal = Number((num / 1000).toFixed(2));
-                    return `${kVal}K`;
-                }
+                if (num >= 1000000) return `${Number((num / 1000000).toFixed(2))}M`;
+                if (num >= 1000) return `${Number((num / 1000).toFixed(2))}K`;
                 return `${formatExactNumberWithCommas(num)}`;
             }
             const raw = String(rawPrice || '').trim();
@@ -2285,11 +2294,8 @@
         }
 
         function getFavs() {
-            try {
-                return JSON.parse(localStorage.getItem('blan_favs_v2') || '[]');
-            } catch {
-                return [];
-            }
+            try { return JSON.parse(localStorage.getItem('blan_favs_v2') || '[]'); }
+            catch { return []; }
         }
 
         function setFavs(list) {
@@ -2323,9 +2329,7 @@
             if (!onlyFavorites) {
                 const mapCurrentlyOpen = document.getElementById('mapViewSection').style.display === 'block';
                 previousViewBeforeFav = mapCurrentlyOpen ? 'map' : 'home';
-                if (!mapCurrentlyOpen) {
-                    savedScrollBeforeFav = window.scrollY || window.pageYOffset || 0;
-                }
+                if (!mapCurrentlyOpen) savedScrollBeforeFav = window.scrollY || window.pageYOffset || 0;
                 onlyFavorites = true;
                 document.getElementById('favFilterBtn').classList.add('active-chip');
                 showSection('home');
@@ -2345,15 +2349,11 @@
             if (previousViewBeforeFav === 'map') {
                 showSection('map');
                 initMap();
-                if (!isSinglePropertyMapMode) {
-                    refreshMapMarkersForCurrentFilter();
-                }
+                if (!isSinglePropertyMapMode) refreshMapMarkersForCurrentFilter();
             } else {
                 showSection('home');
                 renderCardsList();
-                setTimeout(() => {
-                    window.scrollTo({ top: savedScrollBeforeFav, behavior: 'instant' });
-                }, 30);
+                setTimeout(() => window.scrollTo({ top: savedScrollBeforeFav, behavior: 'instant' }), 30);
             }
         }
 
@@ -2372,11 +2372,8 @@
         }
 
         function getClientSession() {
-            try {
-                return JSON.parse(localStorage.getItem('blan_client_session') || 'null');
-            } catch {
-                return null;
-            }
+            try { return JSON.parse(localStorage.getItem('blan_client_session') || 'null'); }
+            catch { return null; }
         }
 
         function populateUnifiedDropdowns() {
@@ -2463,11 +2460,8 @@
                     opt.textContent = formatCountryOptionLabel(c, false, eng);
                     sel.appendChild(opt);
                 });
-                if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
-                    sel.value = prevVal;
-                } else {
-                    sel.value = '+963';
-                }
+                if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
+                else sel.value = '+963';
             });
         }
 
@@ -2478,9 +2472,7 @@
             if (c && c.phone) {
                 btn.classList.add('logged');
                 lbl.textContent = "متابعة العروض";
-                if (document.getElementById('reqName')) {
-                    document.getElementById('reqName').value = c.name || '';
-                }
+                if (document.getElementById('reqName')) document.getElementById('reqName').value = c.name || '';
             } else {
                 btn.classList.remove('logged');
                 lbl.textContent = "متابعة العروض";
@@ -2498,7 +2490,7 @@
                 const p = c.preferences || {};
                 document.getElementById('loggedUserInfo').textContent = `${c.name || ''} (${c.phone})`;
                 document.getElementById('loggedPrefSummary').textContent =
-                    `اهتماماتك: ${p.listingType === 'rent' ? 'إيجار' : 'شراء'} — ${p.propertyType || 'الكل'} — ${p.region || 'الكل'}${p.maxPrice ? ` — ${formatCardArabicDollar(p.maxPrice)}` : ''}${p.floor ? ` — ${p.floor}` : ''}`;
+                    `اهتماماتك: ${p.listingType === 'rent' ? 'إيجار' : (p.listingType === 'installment' ? 'عروض للتقسيط' : (p.listingType === 'investment' ? 'فرص استثمارية' : 'شراء'))} — ${p.propertyType || 'الكل'} — ${p.region || 'الكل'}${p.maxPrice ? ` — ${formatCardArabicDollar(p.maxPrice)}` : ''}${p.floor ? ` — ${p.floor}` : ''}`;
             }
             document.getElementById('authModal').style.display = 'flex';
         }
@@ -2660,17 +2652,14 @@
 
         function openMatchedListings() {
             if (!matchedKeysForAlert.length) return;
-            const firstKey = matchedKeysForAlert[0];
-            openPropertyDetail(firstKey);
+            openPropertyDetail(matchedKeysForAlert[0]);
         }
 
         function openRequestModal() {
             populateUnifiedDropdowns();
             populateCountryCodes();
             const c = getClientSession();
-            if (c) {
-                document.getElementById('reqName').value = c.name || '';
-            }
+            if (c) document.getElementById('reqName').value = c.name || '';
             document.getElementById('requestModal').style.display = 'flex';
         }
 
@@ -2695,7 +2684,8 @@
                 budget: document.getElementById('reqPrice').value.trim(),
                 floor: document.getElementById('reqFloor').value,
                 notes: document.getElementById('reqNotes').value.trim(),
-                createdAt: new Date().toLocaleString('ar-SY')
+                createdAt: new Date().toLocaleString('ar-SY'),
+                timestamp: Date.now()
             };
             database.ref('client_requests').push(payload)
                 .then(() => {
@@ -2714,9 +2704,7 @@
         }
 
         function getPrimaryPhoto(key, prop) {
-            if (propertyImagesCache[key] && propertyImagesCache[key].length > 0) {
-                return propertyImagesCache[key][0];
-            }
+            if (propertyImagesCache[key] && propertyImagesCache[key].length > 0) return propertyImagesCache[key][0];
             if (prop.coverImage) return prop.coverImage;
             const list = extractPhotoArray(prop.images);
             if (list.length > 0) return list[0];
@@ -2738,25 +2726,17 @@
         async function loadAllPropertyPhotos(key, prop) {
             const collected = [];
             if (prop.coverImage) collected.push(prop.coverImage);
-            extractPhotoArray(prop.images).forEach(u => {
-                if (!collected.includes(u)) collected.push(u);
-            });
-            if (prop.image && !collected.includes(prop.image)) {
-                collected.push(prop.image);
-            }
+            extractPhotoArray(prop.images).forEach(u => { if (!collected.includes(u)) collected.push(u); });
+            if (prop.image && !collected.includes(prop.image)) collected.push(prop.image);
 
-            if (propertyImagesCache[key] && propertyImagesCache[key].length > collected.length) {
-                return propertyImagesCache[key];
-            }
+            if (propertyImagesCache[key] && propertyImagesCache[key].length > collected.length) return propertyImagesCache[key];
 
             try {
                 const snap = await database.ref('property_images/' + key).once('value');
                 const val = snap.val();
                 if (val) {
                     const extra = extractPhotoArray(val.images || val);
-                    extra.forEach(u => {
-                        if (!collected.includes(u)) collected.push(u);
-                    });
+                    extra.forEach(u => { if (!collected.includes(u)) collected.push(u); });
                 }
             } catch (_) {}
 
@@ -2766,13 +2746,7 @@
 
         function getDirectVideoUrl(prop) {
             if (!prop) return '';
-            const raw =
-                prop.instagramVideoUrl ||
-                prop.videoUrl ||
-                prop.whatsappChannelUrl ||
-                prop.facebookUrl ||
-                prop.link ||
-                '';
+            const raw = prop.instagramVideoUrl || prop.videoUrl || prop.whatsappChannelUrl || prop.facebookUrl || prop.link || '';
             const clean = String(raw || '').trim();
             if (!clean) return '';
             if (/^https?:\/\//i.test(clean)) return clean;
@@ -2781,8 +2755,8 @@
 
         function getDirectInquiryWhatsappHref(prop) {
             const phone = prop.whatsappNumber || DEFAULT_WA_NUMBER;
-            const modeLabel = prop.listingType === 'rent' ? 'الإيجار' : 'البيع';
-            const text = `استفسار عن عرض ${modeLabel} رقم ${formatDisplayCode(prop.propertyId)} في ${prop.location || ''}`;
+            const modeLabel = getListingModeLabel(prop);
+            const text = `استفسار عن عرض (${modeLabel}) رقم ${formatDisplayCode(prop.propertyId)} في ${prop.location || ''}`;
             return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
         }
 
@@ -2809,12 +2783,8 @@
                 }
             });
 
-            if (prevReg && SYRIA_14_REGIONS.includes(prevReg)) {
-                regionSelect.value = prevReg;
-            }
-            if (mapRegionSelect && prevMapReg && SYRIA_14_REGIONS.includes(prevMapReg)) {
-                mapRegionSelect.value = prevMapReg;
-            }
+            if (prevReg && SYRIA_14_REGIONS.includes(prevReg)) regionSelect.value = prevReg;
+            if (mapRegionSelect && prevMapReg && SYRIA_14_REGIONS.includes(prevMapReg)) mapRegionSelect.value = prevMapReg;
 
             fillTypeFilter();
             fillMapTypeFilter();
@@ -2832,9 +2802,7 @@
                     opt.textContent = t;
                     typeSelect.appendChild(opt);
                 });
-                if (prevType && (prevType === 'محل تجاري' || prevType === 'عقار سكني')) {
-                    typeSelect.value = prevType;
-                }
+                if (prevType && (prevType === 'محل تجاري' || prevType === 'عقار سكني')) typeSelect.value = prevType;
                 return;
             }
 
@@ -2842,9 +2810,7 @@
             Object.values(propertiesData).forEach(p => {
                 if (!p || !p.type) return;
                 const m = p.listingType || 'sale';
-                if (currentMode === 'all' || currentMode === m) {
-                    types.add(p.type.trim());
-                }
+                if (currentMode === 'all' || currentMode === m) types.add(p.type.trim());
             });
 
             typeSelect.innerHTML = '<option value="">كل الأنواع</option>';
@@ -2870,9 +2836,7 @@
                     opt.textContent = t;
                     mapTypeSelect.appendChild(opt);
                 });
-                if (prevType && (prevType === 'محل تجاري' || prevType === 'عقار سكني')) {
-                    mapTypeSelect.value = prevType;
-                }
+                if (prevType && (prevType === 'محل تجاري' || prevType === 'عقار سكني')) mapTypeSelect.value = prevType;
                 return;
             }
 
@@ -2880,9 +2844,7 @@
             Object.values(propertiesData).forEach(p => {
                 if (!p || !p.type) return;
                 const m = p.listingType || 'sale';
-                if (mapListingFilter === 'all' || mapListingFilter === m) {
-                    types.add(p.type.trim());
-                }
+                if (mapListingFilter === 'all' || mapListingFilter === m) types.add(p.type.trim());
             });
 
             mapTypeSelect.innerHTML = '<option value="">كل الأنواع</option>';
@@ -2900,6 +2862,9 @@
             document.getElementById('tabAll').classList.toggle('active', mode === 'all');
             document.getElementById('tabSale').classList.toggle('active', mode === 'sale');
             document.getElementById('tabRent').classList.toggle('active', mode === 'rent');
+            document.getElementById('tabInstallment').classList.toggle('active', mode === 'installment');
+            document.getElementById('tabInvestment').classList.toggle('active', mode === 'investment');
+
             document.getElementById('priceLabel').textContent =
                 mode === 'rent' ? 'الإيجار الشهري بالدولار ($)' : 'السعر بالدولار ($)';
             fillTypeFilter();
@@ -2922,9 +2887,7 @@
             if (loc === selected || loc.includes(selected)) return true;
 
             const baseName = selected.replace(/^ريف\s+/, '').trim();
-            if (selected.startsWith('ريف ')) {
-                return loc.includes(selected) || loc.includes('ريف ' + baseName);
-            }
+            if (selected.startsWith('ريف ')) return loc.includes(selected) || loc.includes('ريف ' + baseName);
             return loc.includes(baseName);
         }
 
@@ -3037,6 +3000,8 @@
 
             list.forEach(({ key, prop }, idx) => {
                 const isRent = prop.listingType === 'rent';
+                const modeLabel = getListingModeLabel(prop);
+                const soldLabel = getSoldStatusLabel(prop);
                 const isFav = favs.includes(key);
                 const thumbSrc = getPrimaryPhoto(key, prop);
                 const directVideoUrl = getDirectVideoUrl(prop);
@@ -3049,8 +3014,8 @@
                         <img src="${thumbSrc}" alt="${prop.type || 'عقار'}" ${fetchPriorityAttr}>
                         <div class="card-top-badges">
                             ${prop.isFeatured ? '<span class="pill-tag tag-gold">مميز</span>' : ''}
-                            <span class="pill-tag tag-olive">${isRent ? 'للإيجار' : 'للبيع'}</span>
-                            ${prop.isSold ? `<span class="pill-tag tag-danger">${isRent ? 'تم التأجير' : 'تم البيع'}</span>` : ''}
+                            <span class="pill-tag tag-olive">${modeLabel}</span>
+                            ${prop.isSold ? `<span class="pill-tag tag-danger">${soldLabel}</span>` : ''}
                         </div>
                         <button type="button" class="card-fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav(event, '${key}')" title="المفضلة">
                             <svg class="ico"><use href="#i-heart"></use></svg>
@@ -3131,15 +3096,11 @@
             if (previousViewBeforeDetail === 'map') {
                 showSection('map');
                 initMap();
-                if (!isSinglePropertyMapMode) {
-                    refreshMapMarkersForCurrentFilter();
-                }
+                if (!isSinglePropertyMapMode) refreshMapMarkersForCurrentFilter();
             } else {
                 showSection('home');
                 renderCardsList();
-                setTimeout(() => {
-                    window.scrollTo({ top: savedScrollBeforeDetail, behavior: 'instant' });
-                }, 30);
+                setTimeout(() => window.scrollTo({ top: savedScrollBeforeDetail, behavior: 'instant' }), 30);
             }
         }
 
@@ -3155,23 +3116,25 @@
 
             const isMapCurrentlyOpen = document.getElementById('mapViewSection').style.display === 'block';
             previousViewBeforeDetail = isMapCurrentlyOpen ? 'map' : 'home';
-            if (!isMapCurrentlyOpen) {
-                savedScrollBeforeDetail = window.scrollY || window.pageYOffset || 0;
-            }
+            if (!isMapCurrentlyOpen) savedScrollBeforeDetail = window.scrollY || window.pageYOffset || 0;
 
             activePropertyKey = key;
             showSection('detail');
             window.scrollTo({ top: 0, behavior: 'instant' });
 
-            const isRent = prop.listingType === 'rent';
+            const mode = prop.listingType || 'sale';
+            const isRent = mode === 'rent';
+            const modeLabel = getListingModeLabel(prop);
+            const soldLabel = getSoldStatusLabel(prop);
+
             document.getElementById('detailTypeRightText').textContent = prop.type || 'عقار';
             document.getElementById('detailPriceText').textContent = formatPriceLabel(prop);
             document.getElementById('detailLocText').textContent = prop.location || 'سوريا';
 
             document.getElementById('detailBadgesRow').innerHTML = `
                 ${prop.isFeatured ? '<span class="pill-tag tag-gold">مميز</span>' : ''}
-                <span class="pill-tag tag-olive">${isRent ? 'للإيجار' : 'للبيع'}</span>
-                ${prop.isSold ? `<span class="pill-tag tag-danger">${isRent ? 'تم التأجير' : 'تم البيع'}</span>` : ''}
+                <span class="pill-tag tag-olive">${modeLabel}</span>
+                ${prop.isSold ? `<span class="pill-tag tag-danger">${soldLabel}</span>` : ''}
             `;
 
             document.getElementById('dPropId').textContent = formatDisplayCode(prop.propertyId);
@@ -3196,8 +3159,38 @@
             }
 
             document.getElementById('dPropBazar').textContent = prop.bazarStatus || '-';
-            document.getElementById('dPropStatus').textContent =
-                prop.isSold ? (isRent ? 'تم التأجير' : 'تم البيع') : 'متاح';
+            document.getElementById('dPropStatus').textContent = prop.isSold ? soldLabel : 'متاح';
+
+            const instBox = document.getElementById('dInstallmentBox');
+            const instList = document.getElementById('dInstallmentUnitsList');
+            if (mode === 'installment' && Array.isArray(prop.installmentUnits) && prop.installmentUnits.length > 0) {
+                instBox.style.display = 'block';
+                instList.innerHTML = prop.installmentUnits.map((u, i) => `
+                    <div class="detail-unit-subcard">
+                        <div><b>شقة (${i + 1}):</b> ${u.area ? u.area + ' م²' : ''} ${u.floor ? '| ' + u.floor : ''} ${u.layout ? '| ' + u.layout : ''}</div>
+                        <div><b>السعر الإجمالي:</b> ${u.totalPrice ? formatCardArabicDollar(u.totalPrice) : '-'} ${u.monthlyInstallment ? '| <b>الدفعات الشهرية:</b> ' + u.monthlyInstallment : ''}</div>
+                        ${u.firstPaymentPrice ? `<div><b>الدفعة الأولى:</b> ${formatCardArabicDollar(u.firstPaymentPrice)} ${u.firstPaymentNote ? '(' + u.firstPaymentNote + ')' : ''}</div>` : ''}
+                        ${u.secondPaymentPrice ? `<div><b>الدفعة الثانية:</b> ${formatCardArabicDollar(u.secondPaymentPrice)} ${u.secondPaymentNote ? '(' + u.secondPaymentNote + ')' : ''}</div>` : ''}
+                        ${u.thirdPaymentPrice ? `<div><b>الدفعة الثالثة:</b> ${formatCardArabicDollar(u.thirdPaymentPrice)} ${u.thirdPaymentNote ? '(' + u.thirdPaymentNote + ')' : ''}</div>` : ''}
+                    </div>
+                `).join('');
+            } else {
+                instBox.style.display = 'none';
+            }
+
+            const invBox = document.getElementById('dInvestmentBox');
+            const invList = document.getElementById('dInvestmentUnitsList');
+            if (mode === 'investment' && Array.isArray(prop.investmentUnits) && prop.investmentUnits.length > 0) {
+                invBox.style.display = 'block';
+                invList.innerHTML = prop.investmentUnits.map((u, i) => `
+                    <div class="detail-unit-subcard">
+                        <div><b>${u.kind || prop.type || 'عنصر'} (${i + 1}):</b> ${u.subType ? u.subType + ' | ' : ''} ${u.area ? u.area + ' م² | ' : ''} <b>السعر:</b> ${u.price ? formatCardArabicDollar(u.price) : '-'}</div>
+                        ${u.details ? `<div><b>التفاصيل:</b> ${u.details}</div>` : ''}
+                    </div>
+                `).join('');
+            } else {
+                invBox.style.display = 'none';
+            }
 
             const notesBox = document.getElementById('dNotesBox');
             if (prop.notes && prop.notes.trim()) {
@@ -3205,6 +3198,14 @@
                 document.getElementById('dNotesContent').textContent = prop.notes;
             } else {
                 notesBox.style.display = 'none';
+            }
+
+            const profitBox = document.getElementById('dExpectedProfitBox');
+            if (prop.expectedProfit && prop.expectedProfit.trim()) {
+                profitBox.style.display = 'block';
+                document.getElementById('dExpectedProfitContent').textContent = prop.expectedProfit;
+            } else {
+                profitBox.style.display = 'none';
             }
 
             document.getElementById('dWhatsappContact').href = getDirectInquiryWhatsappHref(prop);
@@ -3275,13 +3276,9 @@
             if (!activePropertyKey) return;
             const base = window.location.href.split('?')[0];
             const link = `${base}?propertyId=${activePropertyKey}`;
-            if (navigator.share) {
-                navigator.share({ title: 'بلان هاوس', url: link }).catch(() => {});
-            } else if (navigator.clipboard) {
-                navigator.clipboard.writeText(link).then(() => toast("تم نسخ الرابط"));
-            } else {
-                prompt("انسخ الرابط:", link);
-            }
+            if (navigator.share) navigator.share({ title: 'بلان هاوس', url: link }).catch(() => {});
+            else if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => toast("تم نسخ الرابط"));
+            else prompt("انسخ الرابط:", link);
         }
 
         function viewCurrentDetailOnMap() {
@@ -3314,15 +3311,15 @@
             document.getElementById('mapOptAll').classList.toggle('active', mapListingFilter === 'all');
             document.getElementById('mapOptSale').classList.toggle('active', mapListingFilter === 'sale');
             document.getElementById('mapOptRent').classList.toggle('active', mapListingFilter === 'rent');
+            document.getElementById('mapOptInstallment').classList.toggle('active', mapListingFilter === 'installment');
+            document.getElementById('mapOptInvestment').classList.toggle('active', mapListingFilter === 'investment');
         }
 
         function setMapListingFilter(mode) {
             mapListingFilter = mode;
             syncMapModeButtons();
             fillMapTypeFilter();
-            if (!isSinglePropertyMapMode) {
-                refreshMapMarkersForCurrentFilter();
-            }
+            if (!isSinglePropertyMapMode) refreshMapMarkersForCurrentFilter();
         }
 
         function openMapFilterModal() {
@@ -3345,9 +3342,7 @@
                 price: document.getElementById('mapFilterPriceInput').value.trim()
             };
             closeMapFilterModal();
-            if (!isSinglePropertyMapMode) {
-                refreshMapMarkersForCurrentFilter();
-            }
+            if (!isSinglePropertyMapMode) refreshMapMarkersForCurrentFilter();
             toast("تم تطبيق فلتر الخريطة");
         }
 
@@ -3357,9 +3352,7 @@
             document.getElementById('mapFilterTypeSelect').value = '';
             document.getElementById('mapFilterPriceInput').value = '';
             closeMapFilterModal();
-            if (!isSinglePropertyMapMode) {
-                refreshMapMarkersForCurrentFilter();
-            }
+            if (!isSinglePropertyMapMode) refreshMapMarkersForCurrentFilter();
             toast("تمت إعادة ضبط فلتر الخريطة");
         }
 
@@ -3377,8 +3370,10 @@
                 mapInstance.removeLayer(singlePropCircle);
                 singlePropCircle = null;
             }
+            singlePropCoords = null;
             document.getElementById('singlePropBox').style.display = 'none';
             document.getElementById('mapBackToAllBtn').style.display = 'none';
+            document.getElementById('mapCenterSingleBtn').style.display = 'none';
         }
 
         function drawPriceMarkersOnMap(items) {
@@ -3439,38 +3434,37 @@
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
                     placeUserMarkerOnMap(pos.coords.latitude, pos.coords.longitude, 10000, 12);
+                    toast("تم تحديد موقعك بنطاق 10 كم");
                 },
                 () => {
-                    alert("يرجى السماح بالوصول إلى موقعك الجغرافي لإظهار الخريطة العامة بنطاق 10 كم.");
+                    alert("يرجى تشغيل خدمة الموقع أو السماح بالوصول إلى موقعك الجغرافي لتحديد موقعك.");
                 },
                 { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
             );
         }
 
         function openGeneralMap() {
-            if (!navigator.geolocation) {
-                alert("يرجى تفعيل تحديد الموقع الجغرافي لعرض الخريطة العامة.");
-                return;
+            onlyFavorites = false;
+            document.getElementById('favFilterBtn').classList.remove('active-chip');
+            isSinglePropertyMapMode = false;
+            mapListingFilter = 'all';
+            syncMapModeButtons();
+            document.getElementById('mapModeSelector').style.display = 'inline-flex';
+            showSection('map');
+            initMap();
+            clearSinglePropertyOverlay();
+            refreshMapMarkersForCurrentFilter();
+            mapInstance.setView(DAMASCUS_CENTER, 12);
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        placeUserMarkerOnMap(pos.coords.latitude, pos.coords.longitude, 10000, 12);
+                    },
+                    () => {},
+                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
+                );
             }
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    onlyFavorites = false;
-                    document.getElementById('favFilterBtn').classList.remove('active-chip');
-                    isSinglePropertyMapMode = false;
-                    mapListingFilter = 'all';
-                    syncMapModeButtons();
-                    document.getElementById('mapModeSelector').style.display = 'inline-flex';
-                    showSection('map');
-                    initMap();
-                    clearSinglePropertyOverlay();
-                    refreshMapMarkersForCurrentFilter();
-                    placeUserMarkerOnMap(pos.coords.latitude, pos.coords.longitude, 10000, 12);
-                },
-                () => {
-                    alert("يجب السماح بكشف موقعك الجغرافي لدخول الخريطة العامة للعقارات.");
-                },
-                { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
-            );
         }
 
         function calcDistanceMeters(lat1, lng1, lat2, lng2) {
@@ -3487,11 +3481,20 @@
 
         function getPinIconHtml() {
             return L.divIcon({
-                html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="38" height="38" style="transform:translate(-50%,-100%);filter:drop-shadow(0 3px 6px rgba(0,0,0,0.45));"><path fill="#2d4628" stroke="#ffffff" stroke-width="2" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`,
+                html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="38" height="38" style="display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.45));"><path fill="#2d4628" stroke="#ffffff" stroke-width="2" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`,
                 className: '',
-                iconSize: [0, 0],
-                iconAnchor: [0, 0]
+                iconSize: [38, 38],
+                iconAnchor: [19, 38]
             });
+        }
+
+        function recenterSinglePropertyMap() {
+            if (!mapInstance || !singlePropCoords) return;
+            if (singlePropCircle) {
+                mapInstance.fitBounds(singlePropCircle.getBounds(), { padding: [28, 28], maxZoom: 15, animate: true });
+            } else {
+                mapInstance.setView([singlePropCoords.lat, singlePropCoords.lng], 14, { animate: true });
+            }
         }
 
         function openSinglePropertyMap(key) {
@@ -3514,19 +3517,24 @@
 
             const lat = Number(prop.lat);
             const lng = Number(prop.lng);
+            singlePropCoords = { lat, lng };
 
-            singlePropMarker = L.marker([lat, lng], { icon: getPinIconHtml() }).addTo(mapInstance);
-
-            singlePropCircle = L.circle([lat, lng], {
-                radius: 2000,
-                color: '#2d4628',
-                weight: 2.5,
-                fillColor: '#c5a059',
-                fillOpacity: 0.14
+            singlePropMarker = L.marker([lat, lng], {
+                icon: getPinIconHtml(),
+                interactive: false
             }).addTo(mapInstance);
 
-            mapInstance.setView([lat, lng], 14, { animate: true });
+            singlePropCircle = L.circle([lat, lng], {
+                radius: 1500,
+                color: '#2d4628',
+                weight: 3,
+                fillColor: '#c5a059',
+                fillOpacity: 0.16
+            }).addTo(mapInstance);
+
+            mapInstance.fitBounds(singlePropCircle.getBounds(), { padding: [28, 28], maxZoom: 15, animate: true });
             document.getElementById('mapBackToAllBtn').style.display = 'inline-flex';
+            document.getElementById('mapCenterSingleBtn').style.display = 'inline-flex';
 
             const box = document.getElementById('singlePropBox');
             const titleEl = document.getElementById('singlePropTitle');
@@ -3539,7 +3547,7 @@
             const distLine = userGeoPoint
                 ? ` | المسافة من موقعك: ${(calcDistanceMeters(userGeoPoint.lat, userGeoPoint.lng, lat, lng) / 1000).toFixed(1)} كم`
                 : '';
-            descEl.textContent = `${prop.location || 'سوريا'} • نطاق 2 كم${distLine}`;
+            descEl.textContent = `${prop.location || 'سوريا'} • نطاق تقريبي 1.5 كم${distLine}`;
             box.style.display = 'block';
         }
 
