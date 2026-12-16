@@ -443,7 +443,6 @@
             padding: 12px;
         }
 
-        /* صف واحد للحقول الثلاثة: المنطقة / نوع العقار / السعر بالدولار */
         .filters-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -2157,6 +2156,7 @@
 
         let propertiesData = {};
         let propertyImagesCache = {};
+        let fetchedImageKeys = new Set();
         let currentMode = 'all';
         let mapListingFilter = 'all';
         let onlyFavorites = false;
@@ -2695,25 +2695,95 @@
                 .catch(() => alert("تعذر إرسال الطلب حالياً."));
         }
 
+        function normalizeImageCandidate(item) {
+            if (!item) return '';
+            if (typeof item === 'string') {
+                const s = item.trim();
+                return s || '';
+            }
+            if (typeof item === 'object') {
+                const candidate = item.url || item.src || item.image || item.imageUrl || item.photo || item.downloadURL || '';
+                return typeof candidate === 'string' ? candidate.trim() : '';
+            }
+            return '';
+        }
+
         function extractPhotoArray(raw) {
             if (!raw) return [];
-            if (Array.isArray(raw)) return raw.filter(Boolean);
-            if (typeof raw === 'object') return Object.values(raw).filter(Boolean);
-            if (typeof raw === 'string' && raw.trim()) return [raw.trim()];
-            return [];
+            const list = [];
+            const pushVal = (v) => {
+                const clean = normalizeImageCandidate(v);
+                if (clean && !list.includes(clean)) list.push(clean);
+            };
+            if (Array.isArray(raw)) {
+                raw.forEach(pushVal);
+            } else if (typeof raw === 'object') {
+                Object.values(raw).forEach(pushVal);
+            } else if (typeof raw === 'string') {
+                raw.split(/[\n,]+/).forEach(pushVal);
+            }
+            return list;
+        }
+
+        function collectInlinePropPhotos(prop) {
+            if (!prop) return [];
+            const list = [];
+            const add = (v) => {
+                const clean = normalizeImageCandidate(v);
+                if (clean && !list.includes(clean)) list.push(clean);
+            };
+            add(prop.coverImage);
+            add(prop.image);
+            add(prop.imageUrl);
+            add(prop.photo);
+            extractPhotoArray(prop.images).forEach(add);
+            extractPhotoArray(prop.photos).forEach(add);
+            return list;
         }
 
         function getPrimaryPhoto(key, prop) {
-            if (propertyImagesCache[key] && propertyImagesCache[key].length > 0) return propertyImagesCache[key][0];
-            if (prop.coverImage) return prop.coverImage;
-            const list = extractPhotoArray(prop.images);
-            if (list.length > 0) return list[0];
-            if (prop.image) return prop.image;
+            if (propertyImagesCache[key] && propertyImagesCache[key].length > 0) {
+                return propertyImagesCache[key][0];
+            }
+            const inlinePhotos = collectInlinePropPhotos(prop);
+            if (inlinePhotos.length > 0) return inlinePhotos[0];
             return BLAN_HOUSE_LOGO_SVG;
+        }
+
+        function applyCachedPhotoToCardImg(key, src) {
+            if (!src || src === BLAN_HOUSE_LOGO_SVG) return;
+            const imgEl = document.querySelector(`img[data-prop-key="${key}"]`);
+            if (imgEl && imgEl.getAttribute('src') !== src) {
+                imgEl.src = src;
+            }
+        }
+
+        function ensureListingThumbnail(key, prop) {
+            const existing = getPrimaryPhoto(key, prop);
+            if (existing && existing !== BLAN_HOUSE_LOGO_SVG) return;
+            if (fetchedImageKeys.has(key)) return;
+            fetchedImageKeys.add(key);
+
+            database.ref('property_images/' + key).once('value')
+                .then((snap) => {
+                    const val = snap.val();
+                    const combined = collectInlinePropPhotos(prop);
+                    if (val) {
+                        extractPhotoArray(val.images || val.photos || val).forEach((u) => {
+                            if (!combined.includes(u)) combined.push(u);
+                        });
+                    }
+                    if (combined.length > 0) {
+                        propertyImagesCache[key] = combined;
+                        applyCachedPhotoToCardImg(key, combined[0]);
+                    }
+                })
+                .catch(() => {});
         }
 
         function preloadListingCoverPhotos(items) {
             items.forEach(({ key, prop }) => {
+                ensureListingThumbnail(key, prop);
                 const src = getPrimaryPhoto(key, prop);
                 if (src && src !== BLAN_HOUSE_LOGO_SVG) {
                     const preImg = new Image();
@@ -2724,23 +2794,24 @@
         }
 
         async function loadAllPropertyPhotos(key, prop) {
-            const collected = [];
-            if (prop.coverImage) collected.push(prop.coverImage);
-            extractPhotoArray(prop.images).forEach(u => { if (!collected.includes(u)) collected.push(u); });
-            if (prop.image && !collected.includes(prop.image)) collected.push(prop.image);
+            const collected = collectInlinePropPhotos(prop);
 
-            if (propertyImagesCache[key] && propertyImagesCache[key].length > collected.length) return propertyImagesCache[key];
+            if (propertyImagesCache[key] && propertyImagesCache[key].length > collected.length) {
+                return propertyImagesCache[key];
+            }
 
             try {
                 const snap = await database.ref('property_images/' + key).once('value');
                 const val = snap.val();
                 if (val) {
-                    const extra = extractPhotoArray(val.images || val);
+                    const extra = extractPhotoArray(val.images || val.photos || val);
                     extra.forEach(u => { if (!collected.includes(u)) collected.push(u); });
                 }
             } catch (_) {}
 
-            propertyImagesCache[key] = collected;
+            if (collected.length > 0) {
+                propertyImagesCache[key] = collected;
+            }
             return collected;
         }
 
@@ -3011,7 +3082,7 @@
                 card.className = 'estate-card' + (prop.isFeatured ? ' featured-item' : '');
                 card.innerHTML = `
                     <div class="estate-thumb" onclick="openPropertyDetail('${key}')">
-                        <img src="${thumbSrc}" alt="${prop.type || 'عقار'}" ${fetchPriorityAttr}>
+                        <img src="${thumbSrc}" data-prop-key="${key}" alt="${prop.type || 'عقار'}" ${fetchPriorityAttr}>
                         <div class="card-top-badges">
                             ${prop.isFeatured ? '<span class="pill-tag tag-gold">مميز</span>' : ''}
                             <span class="pill-tag tag-olive">${modeLabel}</span>
@@ -3550,6 +3621,20 @@
             descEl.textContent = `${prop.location || 'سوريا'} • نطاق تقريبي 1.5 كم${distLine}`;
             box.style.display = 'block';
         }
+
+        database.ref('property_images').on('value', (snap) => {
+            const allImgs = snap.val() || {};
+            Object.keys(allImgs).forEach((key) => {
+                const imgs = extractPhotoArray(allImgs[key] && (allImgs[key].images || allImgs[key].photos || allImgs[key]));
+                if (imgs.length > 0) {
+                    const inline = collectInlinePropPhotos(propertiesData[key]);
+                    const merged = inline.slice();
+                    imgs.forEach((u) => { if (!merged.includes(u)) merged.push(u); });
+                    propertyImagesCache[key] = merged;
+                    applyCachedPhotoToCardImg(key, merged[0]);
+                }
+            });
+        });
 
         database.ref('properties').on('value', (snap) => {
             propertiesData = snap.val() || {};
