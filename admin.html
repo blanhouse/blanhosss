@@ -55,10 +55,10 @@
         .main-container {
             margin-top: 60px;
             padding: 15px;
-            max-width: 720px;
+            max-width: 760px;
             margin-left: auto;
             margin-right: auto;
-            padding-bottom: 50px;
+            padding-bottom: 60px;
         }
 
         .stats-grid {
@@ -161,6 +161,17 @@
             gap: 10px;
         }
 
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
         .form-group { margin-bottom: 11px; }
 
         .form-group label {
@@ -243,6 +254,134 @@
             background: #e2f0d9;
             border: 1px solid #c8e1b7;
             color: #274e13;
+        }
+
+        /* Installment & Investment Panels */
+        .special-panel {
+            display: none;
+            background: #f9fbf9;
+            border: 1px solid #cfd9cf;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .special-panel.active {
+            display: block;
+        }
+
+        .panel-header-tag {
+            display: inline-block;
+            background: var(--primary-green);
+            color: var(--accent-gold);
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .unit-card {
+            background: #ffffff;
+            border: 1px solid #d5dfd5;
+            border-right: 4px solid var(--accent-gold);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .unit-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #ddd;
+            font-weight: bold;
+            color: var(--primary-green);
+            font-size: 0.9rem;
+        }
+
+        .btn-remove-unit {
+            background: #ffe5e8;
+            color: var(--danger);
+            border: 1px solid #f5c2c7;
+            border-radius: 6px;
+            padding: 3px 9px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .installment-trigger-box {
+            background: var(--accent-gold-light);
+            border: 1px solid var(--accent-gold);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-weight: bold;
+            color: var(--primary-green);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.86rem;
+            margin-bottom: 8px;
+        }
+
+        .installment-step-box {
+            background: #fffdf5;
+            border: 1px solid #e6d59c;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+
+        .installment-step-title {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #7f6000;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-add-secondary {
+            background: #eef3ec;
+            color: var(--primary-green);
+            border: 1px solid var(--primary-green);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.84rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .btn-add-secondary:hover {
+            background: var(--primary-green);
+            color: #fff;
+        }
+
+        .gmaps-link-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .gmaps-link-row button {
+            background: var(--accent-gold);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0 14px;
+            font-weight: bold;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
         }
 
         .images-preview-grid {
@@ -615,6 +754,8 @@
                             <select id="listingType" class="form-control" onchange="toggleListingFields()" required>
                                 <option value="sale">بيع العقار</option>
                                 <option value="rent">إيجار العقار</option>
+                                <option value="installment">عروض للتقسيط</option>
+                                <option value="investment">فرص استثمارية</option>
                             </select>
                         </div>
                     </div>
@@ -627,14 +768,14 @@
 
                         <label class="toggle-box sold">
                             <input type="checkbox" id="isSold" style="width: 17px; height: 17px;">
-                            <span>🛑 تم البيع / التأجير</span>
+                            <span id="soldToggleLabel">🛑 تم البيع / التأجير</span>
                         </label>
                     </div>
 
                     <div class="form-row-2">
                         <div class="form-group">
-                            <label>نوع العقار وحالته</label>
-                            <select id="type" class="form-control" required></select>
+                            <label id="typeLabel">نوع العقار وحالته</label>
+                            <select id="type" class="form-control" onchange="handlePropertyTypeChange()" required></select>
                         </div>
 
                         <div class="form-group">
@@ -646,60 +787,87 @@
                         </div>
                     </div>
 
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label>المساحة (م²)</label>
-                            <input type="number" id="area" class="form-control" placeholder="مثال: 180" required>
+                    <!-- لوحة عروض التقسيط المخصصة -->
+                    <div id="installment-panel" class="special-panel">
+                        <div class="panel-header-tag">🏗️ نظام عروض التقسيط والشقق المتعددة</div>
+                        <div id="installmentUnitsContainer"></div>
+                        <button type="button" class="btn-add-secondary" onclick="addInstallmentUnit()">➕ إضافة شقة ثانية / شقة إضافية</button>
+                    </div>
+
+                    <!-- لوحة الفرص الاستثمارية المخصصة -->
+                    <div id="investment-panel" class="special-panel">
+                        <div class="panel-header-tag">📈 نظام الفرص الاستثمارية والعناصر المتعددة</div>
+                        <div id="investmentUnitsContainer"></div>
+                        <button type="button" class="btn-add-secondary" id="addInvestmentUnitBtn" onclick="addInvestmentUnit()">➕ إضافة عنصر آخر من نفس النوع</button>
+
+                        <div class="form-group" style="margin-top: 12px;">
+                            <label>السعر النهائي للعرض الاستثماري ($)</label>
+                            <input type="text" id="investmentFinalPrice" class="form-control" placeholder="السعر النهائي الإجمالي (سعر واحد للعرض)">
+                        </div>
+                    </div>
+
+                    <!-- الحقول القياسية (للبيع والإيجار - وتُستخدم كملخص عند التقسيط والاستثمار) -->
+                    <div id="standard-unit-fields">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label>المساحة (م²)</label>
+                                <input type="number" id="area" class="form-control" placeholder="مثال: 180">
+                            </div>
+
+                            <div class="form-group">
+                                <label>الطابق (اختياري)</label>
+                                <input type="text" id="floor" class="form-control" placeholder="مثال: الطابق الثاني">
+                            </div>
                         </div>
 
                         <div class="form-group">
-                            <label>الطابق (اختياري)</label>
-                            <input type="text" id="floor" class="form-control" placeholder="مثال: الطابق الثاني">
+                            <label>التقسيم (الغرف والصالون والمنتفعات)</label>
+                            <input type="text" id="layout" class="form-control" placeholder="مثال: غرفتين وصالون ومنتفعات">
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group" id="legalStatusGroup">
+                                <label>السند القانوني</label>
+                                <select id="legalStatus" class="form-control">
+                                    <option value="طابو أخضر">طابو أخضر</option>
+                                    <option value="أسهم">أسهم</option>
+                                    <option value="حكم محكمة">حكم محكمة</option>
+                                    <option value="رخصة بناء">رخصة بناء</option>
+                                    <option value="طابو زراعي">طابو زراعي</option>
+                                    <option value="غير معروف">غير معروف</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="standardPriceGroup">
+                                <label id="priceLabel">السعر الإجمالي بالدولار ($)</label>
+                                <input type="text" id="price" class="form-control" placeholder="مثال: 80K أو 1M أو 50000">
+                            </div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group" id="bazarStatusGroup">
+                                <label>حالة السوق / البازار</label>
+                                <select id="bazarStatus" class="form-control">
+                                    <option value="قابل للتفاوض (في بازار)">قابل للتفاوض (في بازار)</option>
+                                    <option value="سعر نهائي">سعر نهائي</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>المنطقة / الحي (للنشر والفلترة)</label>
+                                <input type="text" id="location" class="form-control" placeholder="مثال: دمر - الشرفة" required>
+                            </div>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>التقسيم (الغرف والصالون والمنتفعات)</label>
-                        <input type="text" id="layout" class="form-control" placeholder="مثال: غرفتين وصالون ومنتفعات" required>
-                    </div>
-
-                    <div class="form-row-2">
-                        <div class="form-group" id="legalStatusGroup">
-                            <label>السند القانوني</label>
-                            <select id="legalStatus" class="form-control">
-                                <option value="طابو أخضر">طابو أخضر</option>
-                                <option value="أسهم">أسهم</option>
-                                <option value="حكم محكمة">حكم محكمة</option>
-                                <option value="رخصة بناء">رخصة بناء</option>
-                                <option value="طابو زراعي">طابو زراعي</option>
-                                <option value="غير معروف">غير معروف</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label id="priceLabel">السعر الإجمالي بالدولار ($)</label>
-                            <input type="text" id="price" class="form-control" placeholder="مثال: 80K أو 1M أو 50000" required>
-                        </div>
-                    </div>
-
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label>حالة السوق / البازار</label>
-                            <select id="bazarStatus" class="form-control" required>
-                                <option value="قابل للتفاوض (في بازار)">قابل للتفاوض (في بازار)</option>
-                                <option value="سعر نهائي">سعر نهائي</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label>المنطقة / الحي (للنشر والفلترة)</label>
-                            <input type="text" id="location" class="form-control" placeholder="مثال: دمر - الشرفة" required>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>ملاحظة العقار (إطلالة، كساء، اتجاه، إلخ...)</label>
+                        <label>ملاحظة العقار (إطلالة، كساء، اتجاه، تفاصيل إضافية...)</label>
                         <input type="text" id="notes" class="form-control" placeholder="مثال: إطلالة مفتوحة، كساء حديث، مصعد وطاقة شمسية">
+                    </div>
+
+                    <div class="form-group" id="expectedProfitGroup" style="display: none;">
+                        <label>نسبة الربح المتوقعة (اختياري)</label>
+                        <input type="text" id="expectedProfit" class="form-control" placeholder="مثال: نسبة ربح متوقعة 25% - 35% خلال سنة أو توضيح الربح المتوقع">
                     </div>
 
                     <div class="form-group">
@@ -723,8 +891,14 @@
 
                 <div class="card">
                     <div class="card-title">2. تحديد موقع العقار على الخريطة</div>
-                    <p style="font-size: 0.8rem; color: #666; margin-bottom: 5px;">ابحث عن المنطقة أو انقر مباشرة على الخريطة لتحديد الموقع بدقة:</p>
-                    
+                    <p style="font-size: 0.8rem; color: #666; margin-bottom: 6px;">الصق رابط خرائط جوجل لاستخراج الإحداثيات تلقائياً، أو ابحث عن المنطقة، أو انقر مباشرة على الخريطة:</p>
+
+                    <div class="gmaps-link-row">
+                        <input type="text" id="googleMapsUrlInput" class="form-control" placeholder="الصق رابط موقع العقار على خرائط جوجل هنا..." oninput="extractCoordsFromGoogleMapsLink(this.value, false)">
+                        <button type="button" onclick="extractCoordsFromGoogleMapsLink(document.getElementById('googleMapsUrlInput').value, true)">استخراج الموقع</button>
+                    </div>
+                    <div id="gmapsExtractStatus" style="font-size: 0.76rem; color: #1b3b2b; margin-bottom: 6px;"></div>
+
                     <div class="map-container-wrapper">
                         <div class="map-search-box">
                             <input type="text" id="mapSearchInput" placeholder="ابحث عن منطقة أو حي في سوريا..." onkeypress="if(event.key === 'Enter') searchMapLocation()">
@@ -765,6 +939,8 @@
                     <button type="button" class="mini-filter-btn" onclick="filterAdminList('pinned', this)">📌 المثبتة</button>
                     <button type="button" class="mini-filter-btn" onclick="filterAdminList('sale', this)">للبيع</button>
                     <button type="button" class="mini-filter-btn" onclick="filterAdminList('rent', this)">للإيجار</button>
+                    <button type="button" class="mini-filter-btn" onclick="filterAdminList('installment', this)">عروض التقسيط</button>
+                    <button type="button" class="mini-filter-btn" onclick="filterAdminList('investment', this)">فرص استثمارية</button>
                     <button type="button" class="mini-filter-btn" onclick="filterAdminList('sold', this)">المباعة/المؤجرة</button>
                 </div>
                 <div id="managePropertyList">
@@ -806,12 +982,65 @@
             document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>غير مصرح بالدخول</h2>";
         }
 
+        const READ_STORAGE_KEY = 'blan_owner_seen_requests_v1';
         let mapPicker, currentMarker = null;
         let allPropertiesCache = {};
         let allClientRequestsCache = {};
         let selectedImagesBase64 = [];
         let currentAdminListFilter = 'all';
-        let clientRequestsViewed = false;
+        let lastSeenRequestTimestamp = Number(localStorage.getItem(READ_STORAGE_KEY) || 0);
+
+        let installmentUnitsData = [];
+        let investmentUnitsData = [];
+
+        function createEmptyInstallmentUnit() {
+            return {
+                area: '',
+                floor: '',
+                layout: '',
+                legalStatus: 'طابو أخضر',
+                bazarStatus: 'قابل للتفاوض (في بازار)',
+                totalPrice: '',
+                monthlyInstallment: '',
+                firstPaymentOpen: false,
+                firstPaymentPrice: '',
+                firstPaymentNote: '',
+                secondPaymentVisible: false,
+                secondPaymentPrice: '',
+                secondPaymentNote: '',
+                thirdPaymentVisible: false,
+                thirdPaymentPrice: '',
+                thirdPaymentNote: ''
+            };
+        }
+
+        function createEmptyInvestmentUnit(unitKind = '') {
+            return {
+                kind: unitKind || (document.getElementById('type') ? document.getElementById('type').value : 'أرض'),
+                subType: '',
+                area: '',
+                details: '',
+                price: ''
+            };
+        }
+
+        function markAllRequestsAsRead() {
+            const keys = Object.keys(allClientRequestsCache);
+            let maxTime = Date.now();
+            keys.forEach(k => {
+                const req = allClientRequestsCache[k];
+                if (req && req.timestamp && Number(req.timestamp) > maxTime) {
+                    maxTime = Number(req.timestamp);
+                }
+            });
+            lastSeenRequestTimestamp = maxTime;
+            localStorage.setItem(READ_STORAGE_KEY, String(lastSeenRequestTimestamp));
+            const badge = document.getElementById('tabClientBadge');
+            if (badge) {
+                badge.style.display = 'none';
+                badge.innerText = '0';
+            }
+        }
 
         function switchAdminTab(tabName) {
             document.querySelectorAll('.admin-nav-btn').forEach(btn => btn.classList.remove('active'));
@@ -827,9 +1056,7 @@
             } else if (tabName === 'clients') {
                 document.getElementById('navTabClients').classList.add('active');
                 document.getElementById('section-clients').classList.add('active');
-                clientRequestsViewed = true;
-                const badge = document.getElementById('tabClientBadge');
-                if (badge) badge.style.display = 'none';
+                markAllRequestsAsRead();
             }
         }
 
@@ -865,29 +1092,411 @@
             <option value="استئجار عقار تجاري">استئجار عقار تجاري</option>
         `;
 
+        const installmentDeliveryOptions = `
+            <option value="التسليم شقة على العظم">التسليم شقة على العظم</option>
+            <option value="التسليم على المفتاح">التسليم على المفتاح</option>
+            <option value="التسليم 80% من الإكساء">التسليم 80% من الإكساء</option>
+        `;
+
+        const investmentTypeOptions = `
+            <option value="أرض">أرض</option>
+            <option value="محضر">محضر (سكني / تجاري)</option>
+            <option value="شقة">شقة</option>
+            <option value="فيلا">فيلا</option>
+            <option value="بيت مستقل">بيت مستقل</option>
+            <option value="مزرعة">مزرعة</option>
+            <option value="محل تجاري">محل تجاري</option>
+            <option value="بناء / مشروع استثماري">بناء / مشروع استثماري</option>
+        `;
+
         function toggleListingFields(selectedTypeValue = null) {
             const listingType = document.getElementById('listingType').value;
             const legalGroup = document.getElementById('legalStatusGroup');
             const legalSelect = document.getElementById('legalStatus');
             const priceLabel = document.getElementById('priceLabel');
+            const priceInput = document.getElementById('price');
+            const areaInput = document.getElementById('area');
+            const layoutInput = document.getElementById('layout');
+            const typeLabel = document.getElementById('typeLabel');
             const typeSelect = document.getElementById('type');
+            const soldToggleLabel = document.getElementById('soldToggleLabel');
+            const installmentPanel = document.getElementById('installment-panel');
+            const investmentPanel = document.getElementById('investment-panel');
+            const standardUnitFields = document.getElementById('standard-unit-fields');
+            const standardPriceGroup = document.getElementById('standardPriceGroup');
+            const bazarStatusGroup = document.getElementById('bazarStatusGroup');
+            const expectedProfitGroup = document.getElementById('expectedProfitGroup');
+
+            installmentPanel.classList.remove('active');
+            investmentPanel.classList.remove('active');
+            standardUnitFields.style.display = 'block';
+            standardPriceGroup.style.display = 'block';
+            bazarStatusGroup.style.display = 'block';
+            expectedProfitGroup.style.display = 'none';
+            soldToggleLabel.innerText = '🛑 تم البيع / التأجير';
 
             if (listingType === 'rent') {
                 legalGroup.style.display = 'none';
                 legalSelect.removeAttribute('required');
-                priceLabel.innerText = "سعر الإيجار الشهري بالدولار ($)";
+                typeLabel.innerText = 'نوع العقار وحالته';
+                priceLabel.innerText = 'سعر الإيجار الشهري بالدولار ($)';
+                priceInput.setAttribute('required', 'true');
+                areaInput.setAttribute('required', 'true');
+                layoutInput.setAttribute('required', 'true');
                 typeSelect.innerHTML = rentAdminTypeOptions;
+            } else if (listingType === 'installment') {
+                legalGroup.style.display = 'none';
+                legalSelect.removeAttribute('required');
+                priceInput.removeAttribute('required');
+                areaInput.removeAttribute('required');
+                layoutInput.removeAttribute('required');
+                typeLabel.innerText = 'نوع العقار وحالته (حالة التسليم)';
+                soldToggleLabel.innerText = '🛑 تم بيع المشروع كامل';
+                typeSelect.innerHTML = installmentDeliveryOptions;
+                installmentPanel.classList.add('active');
+                standardUnitFields.style.display = 'none';
+                if (installmentUnitsData.length === 0) {
+                    installmentUnitsData = [createEmptyInstallmentUnit()];
+                }
+                renderInstallmentUnits();
+            } else if (listingType === 'investment') {
+                legalGroup.style.display = 'block';
+                legalSelect.removeAttribute('required');
+                priceInput.removeAttribute('required');
+                areaInput.removeAttribute('required');
+                layoutInput.removeAttribute('required');
+                typeLabel.innerText = 'نوع العقار وحالته';
+                typeSelect.innerHTML = investmentTypeOptions;
+                investmentPanel.classList.add('active');
+                standardUnitFields.style.display = 'none';
+                expectedProfitGroup.style.display = 'block';
+                if (investmentUnitsData.length === 0) {
+                    investmentUnitsData = [createEmptyInvestmentUnit(typeSelect.value)];
+                }
+                renderInvestmentUnits();
             } else {
                 legalGroup.style.display = 'block';
                 legalSelect.setAttribute('required', 'true');
-                priceLabel.innerText = "السعر الإجمالي بالدولار ($)";
+                priceInput.setAttribute('required', 'true');
+                areaInput.setAttribute('required', 'true');
+                layoutInput.setAttribute('required', 'true');
+                typeLabel.innerText = 'نوع العقار وحالته';
+                priceLabel.innerText = 'السعر الإجمالي بالدولار ($)';
                 typeSelect.innerHTML = saleAdminTypeOptions;
             }
 
             if (selectedTypeValue && Array.from(typeSelect.options).some(opt => opt.value === selectedTypeValue)) {
                 typeSelect.value = selectedTypeValue;
             }
+            handlePropertyTypeChange();
         }
+
+        function handlePropertyTypeChange() {
+            const listingType = document.getElementById('listingType').value;
+            const selectedType = document.getElementById('type').value;
+            const addBtn = document.getElementById('addInvestmentUnitBtn');
+            if (listingType === 'investment' && addBtn) {
+                addBtn.innerText = `➕ إضافة ${selectedType} إضافي`;
+            }
+        }
+
+        function renderInstallmentUnits() {
+            const container = document.getElementById('installmentUnitsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            installmentUnitsData.forEach((unit, idx) => {
+                const card = document.createElement('div');
+                card.className = 'unit-card';
+                card.innerHTML = `
+                    <div class="unit-card-header">
+                        <span>🏢 شقة التقسيط رقم (${idx + 1})</span>
+                        ${installmentUnitsData.length > 1 ? `<button type="button" class="btn-remove-unit" onclick="removeInstallmentUnit(${idx})">حذف الشقة</button>` : ''}
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>المساحة (م²)</label>
+                            <input type="text" class="form-control" value="${unit.area || ''}" placeholder="مثال: 150" oninput="updateInstallmentField(${idx}, 'area', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>الطابق</label>
+                            <input type="text" class="form-control" value="${unit.floor || ''}" placeholder="مثال: الثالث" oninput="updateInstallmentField(${idx}, 'floor', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>التقسيم</label>
+                            <input type="text" class="form-control" value="${unit.layout || ''}" placeholder="مثال: غرفتين وصالون" oninput="updateInstallmentField(${idx}, 'layout', this.value)">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>السند القانوني</label>
+                            <select class="form-control" onchange="updateInstallmentField(${idx}, 'legalStatus', this.value)">
+                                <option value="طابو أخضر" ${unit.legalStatus === 'طابو أخضر' ? 'selected' : ''}>طابو أخضر</option>
+                                <option value="أسهم" ${unit.legalStatus === 'أسهم' ? 'selected' : ''}>أسهم</option>
+                                <option value="حكم محكمة" ${unit.legalStatus === 'حكم محكمة' ? 'selected' : ''}>حكم محكمة</option>
+                                <option value="رخصة بناء" ${unit.legalStatus === 'رخصة بناء' ? 'selected' : ''}>رخصة بناء</option>
+                                <option value="طابو زراعي" ${unit.legalStatus === 'طابو زراعي' ? 'selected' : ''}>طابو زراعي</option>
+                                <option value="غير معروف" ${unit.legalStatus === 'غير معروف' ? 'selected' : ''}>غير معروف</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>حالة السوق</label>
+                            <select class="form-control" onchange="updateInstallmentField(${idx}, 'bazarStatus', this.value)">
+                                <option value="قابل للتفاوض (في بازار)" ${unit.bazarStatus === 'قابل للتفاوض (في بازار)' ? 'selected' : ''}>قابل للبازار (قابل للتفاوض)</option>
+                                <option value="سعر نهائي" ${unit.bazarStatus === 'سعر نهائي' ? 'selected' : ''}>غير قابل للبازار (سعر نهائي)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>السعر الإجمالي بالدولار ($)</label>
+                            <input type="text" class="form-control" value="${unit.totalPrice || ''}" placeholder="مثال: 65000" oninput="updateInstallmentField(${idx}, 'totalPrice', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>الدفعات الشهرية ($)</label>
+                            <input type="text" class="form-control" value="${unit.monthlyInstallment || ''}" placeholder="مثال: 500 شهرياً" oninput="updateInstallmentField(${idx}, 'monthlyInstallment', this.value)">
+                        </div>
+                    </div>
+
+                    <div class="installment-trigger-box" onclick="toggleFirstPayment(${idx})">
+                        <span>💵 الدفعة الأولى (انقر لإدخال السعر والملاحظة)</span>
+                        <span>${unit.firstPaymentOpen ? '▲ إخفاء' : '▼ فتح'}</span>
+                    </div>
+
+                    ${unit.firstPaymentOpen ? `
+                        <div class="installment-step-box">
+                            <div class="installment-step-title">
+                                <span>الدفعة الأولى</span>
+                                ${!unit.secondPaymentVisible ? `<button type="button" class="btn-add-secondary" style="padding:3px 9px; font-size:0.74rem; margin:0;" onclick="addNextPayment(${idx}, 2)">➕ إضافة دفعة ثانية</button>` : ''}
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group" style="margin-bottom:6px;">
+                                    <label>سعر الدفعة الأولى ($)</label>
+                                    <input type="text" class="form-control" value="${unit.firstPaymentPrice || ''}" placeholder="مثال: 15000" oninput="updateInstallmentField(${idx}, 'firstPaymentPrice', this.value)">
+                                </div>
+                                <div class="form-group" style="margin-bottom:6px;">
+                                    <label>ملاحظة الدفعة الأولى</label>
+                                    <input type="text" class="form-control" value="${unit.firstPaymentNote || ''}" placeholder="مثال: عند كتابة العقد" oninput="updateInstallmentField(${idx}, 'firstPaymentNote', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${unit.secondPaymentVisible ? `
+                        <div class="installment-step-box">
+                            <div class="installment-step-title">
+                                <span>الدفعة الثانية</span>
+                                <div>
+                                    ${!unit.thirdPaymentVisible ? `<button type="button" class="btn-add-secondary" style="padding:3px 9px; font-size:0.74rem; margin:0;" onclick="addNextPayment(${idx}, 3)">➕ إضافة دفعة ثالثة (الحد الأقصى)</button>` : ''}
+                                    <button type="button" class="btn-remove-unit" onclick="removePaymentStep(${idx}, 2)">حذف</button>
+                                </div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group" style="margin-bottom:6px;">
+                                    <label>سعر الدفعة الثانية ($)</label>
+                                    <input type="text" class="form-control" value="${unit.secondPaymentPrice || ''}" placeholder="قيمة الدفعة الثانية" oninput="updateInstallmentField(${idx}, 'secondPaymentPrice', this.value)">
+                                </div>
+                                <div class="form-group" style="margin-bottom:6px;">
+                                    <label>ملاحظة / موعد الدفعة الثانية</label>
+                                    <input type="text" class="form-control" value="${unit.secondPaymentNote || ''}" placeholder="متى يستلم / متى يدفع الدفعة الثانية" oninput="updateInstallmentField(${idx}, 'secondPaymentNote', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${unit.thirdPaymentVisible ? `
+                        <div class="installment-step-box">
+                            <div class="installment-step-title">
+                                <span>الدفعة الثالثة (الأخيرة)</span>
+                                <button type="button" class="btn-remove-unit" onclick="removePaymentStep(${idx}, 3)">حذف</button>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group" style="margin-bottom:6px;">
+                                    <label>سعر الدفعة الثالثة ($)</label>
+                                    <input type="text" class="form-control" value="${unit.thirdPaymentPrice || ''}" placeholder="قيمة الدفعة الثالثة" oninput="updateInstallmentField(${idx}, 'thirdPaymentPrice', this.value)">
+                                </div>
+                                <div class="form-group" style="margin-bottom:6px;">
+                                    <label>ملاحظة / موعد الدفعة الثالثة</label>
+                                    <input type="text" class="form-control" value="${unit.thirdPaymentNote || ''}" placeholder="ملاحظة أو موعد الدفعة الثالثة" oninput="updateInstallmentField(${idx}, 'thirdPaymentNote', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.addInstallmentUnit = function() {
+            installmentUnitsData.push(createEmptyInstallmentUnit());
+            renderInstallmentUnits();
+        };
+
+        window.removeInstallmentUnit = function(idx) {
+            if (installmentUnitsData.length <= 1) return;
+            installmentUnitsData.splice(idx, 1);
+            renderInstallmentUnits();
+        };
+
+        window.updateInstallmentField = function(idx, field, val) {
+            if (installmentUnitsData[idx]) installmentUnitsData[idx][field] = val;
+        };
+
+        window.toggleFirstPayment = function(idx) {
+            if (!installmentUnitsData[idx]) return;
+            installmentUnitsData[idx].firstPaymentOpen = !installmentUnitsData[idx].firstPaymentOpen;
+            renderInstallmentUnits();
+        };
+
+        window.addNextPayment = function(idx, stepNum) {
+            if (!installmentUnitsData[idx]) return;
+            installmentUnitsData[idx].firstPaymentOpen = true;
+            if (stepNum === 2) installmentUnitsData[idx].secondPaymentVisible = true;
+            if (stepNum === 3) {
+                installmentUnitsData[idx].secondPaymentVisible = true;
+                installmentUnitsData[idx].thirdPaymentVisible = true;
+            }
+            renderInstallmentUnits();
+        };
+
+        window.removePaymentStep = function(idx, stepNum) {
+            if (!installmentUnitsData[idx]) return;
+            if (stepNum === 2) {
+                installmentUnitsData[idx].secondPaymentVisible = false;
+                installmentUnitsData[idx].thirdPaymentVisible = false;
+                installmentUnitsData[idx].secondPaymentPrice = '';
+                installmentUnitsData[idx].secondPaymentNote = '';
+                installmentUnitsData[idx].thirdPaymentPrice = '';
+                installmentUnitsData[idx].thirdPaymentNote = '';
+            } else if (stepNum === 3) {
+                installmentUnitsData[idx].thirdPaymentVisible = false;
+                installmentUnitsData[idx].thirdPaymentPrice = '';
+                installmentUnitsData[idx].thirdPaymentNote = '';
+            }
+            renderInstallmentUnits();
+        };
+
+        function renderInvestmentUnits() {
+            const container = document.getElementById('investmentUnitsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            const selectedType = document.getElementById('type').value;
+
+            investmentUnitsData.forEach((unit, idx) => {
+                const labelName = unit.kind || selectedType || 'عنصر';
+                const isMahdar = String(labelName).includes('محضر') || String(selectedType).includes('محضر');
+
+                const card = document.createElement('div');
+                card.className = 'unit-card';
+                card.innerHTML = `
+                    <div class="unit-card-header">
+                        <span>📌 ${labelName} رقم (${idx + 1})</span>
+                        ${investmentUnitsData.length > 1 ? `<button type="button" class="btn-remove-unit" onclick="removeInvestmentUnit(${idx})">حذف</button>` : ''}
+                    </div>
+                    <div class="form-row-2">
+                        ${isMahdar ? `
+                            <div class="form-group">
+                                <label>نوع المحضر</label>
+                                <select class="form-control" onchange="updateInvestmentField(${idx}, 'subType', this.value)">
+                                    <option value="محضر سكني" ${unit.subType === 'محضر سكني' ? 'selected' : ''}>محضر سكني</option>
+                                    <option value="محضر تجاري" ${unit.subType === 'محضر تجاري' ? 'selected' : ''}>محضر تجاري</option>
+                                </select>
+                            </div>
+                        ` : `
+                            <div class="form-group">
+                                <label>المساحة (م²)</label>
+                                <input type="text" class="form-control" value="${unit.area || ''}" placeholder="مثال: 250" oninput="updateInvestmentField(${idx}, 'area', this.value)">
+                            </div>
+                        `}
+                        <div class="form-group">
+                            <label>سعر هذا ${labelName} ($)</label>
+                            <input type="text" class="form-control" value="${unit.price || ''}" placeholder="سعر مستقل لهذا العنصر" oninput="updateInvestmentField(${idx}, 'price', this.value)">
+                        </div>
+                    </div>
+                    ${isMahdar ? `
+                        <div class="form-group" style="margin-bottom:6px;">
+                            <label>المساحة (م²)</label>
+                            <input type="text" class="form-control" value="${unit.area || ''}" placeholder="مساحة المحضر" oninput="updateInvestmentField(${idx}, 'area', this.value)">
+                        </div>
+                    ` : ''}
+                    <div class="form-group" style="margin-bottom:4px;">
+                        <label>تفاصيل ${labelName}</label>
+                        <input type="text" class="form-control" value="${unit.details || ''}" placeholder="تفاصيل الموقع أو المواصفات أو التنظيم..." oninput="updateInvestmentField(${idx}, 'details', this.value)">
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.addInvestmentUnit = function() {
+            const currentType = document.getElementById('type').value;
+            investmentUnitsData.push(createEmptyInvestmentUnit(currentType));
+            renderInvestmentUnits();
+        };
+
+        window.removeInvestmentUnit = function(idx) {
+            if (investmentUnitsData.length <= 1) return;
+            investmentUnitsData.splice(idx, 1);
+            renderInvestmentUnits();
+        };
+
+        window.updateInvestmentField = function(idx, field, val) {
+            if (investmentUnitsData[idx]) investmentUnitsData[idx][field] = val;
+        };
+
+        function setPickedCoordinates(lat, lng, zoomLevel = 16, statusMsg = '') {
+            const parsedLat = parseFloat(lat);
+            const parsedLng = parseFloat(lng);
+            if (isNaN(parsedLat) || isNaN(parsedLng)) return false;
+
+            document.getElementById('lat').value = parsedLat;
+            document.getElementById('lng').value = parsedLng;
+
+            if (mapPicker) {
+                mapPicker.setView([parsedLat, parsedLng], zoomLevel);
+                const isRent = document.getElementById('listingType').value === 'rent';
+                if (currentMarker) mapPicker.removeLayer(currentMarker);
+                currentMarker = L.marker([parsedLat, parsedLng], { icon: getCustomIcon(isRent) }).addTo(mapPicker);
+            }
+
+            const statusEl = document.getElementById('gmapsExtractStatus');
+            if (statusEl && statusMsg) {
+                statusEl.innerText = statusMsg;
+                statusEl.style.color = '#198754';
+            }
+            return true;
+        }
+
+        window.extractCoordsFromGoogleMapsLink = function(rawUrl, showAlertIfMissing = false) {
+            const url = String(rawUrl || '').trim();
+            const statusEl = document.getElementById('gmapsExtractStatus');
+            if (!url) {
+                if (statusEl) statusEl.innerText = '';
+                return;
+            }
+
+            let match =
+                url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+                url.match(/[?&](?:q|ll|sll|center)=(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+                url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ||
+                url.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+
+            if (match && match[1] && match[2]) {
+                const ok = setPickedCoordinates(match[1], match[2], 16, `✅ تم استخراج الإحداثيات وتثبيت النقطة بدقة (${parseFloat(match[1]).toFixed(5)}, ${parseFloat(match[2]).toFixed(5)})`);
+                if (ok) return;
+            }
+
+            if (statusEl) {
+                statusEl.style.color = '#856404';
+                statusEl.innerText = '⚠️ الرابط مختصر أو لا يحمل إحداثيات مباشرة؛ يمكنك تحديد النقطة مباشرة على الخريطة أو إدخال الإحداثيات لضمان الدقة.';
+            }
+            if (showAlertIfMissing) {
+                alert("لم يتم العثور على إحداثيات مباشرة في هذا الرابط (قد يكون رابطاً مختصراً). يرجى النقر على موقع العقار مباشرة على الخريطة لتثبيته بدقة.");
+            }
+        };
 
         function isPropertyPinned(prop) {
             return prop && (prop.isPinned === true || prop.priority === 'pinned' || Number(prop.priority) >= 1000);
@@ -932,15 +1541,7 @@
             }).addTo(mapPicker);
 
             mapPicker.on('click', function(e) {
-                const lat = e.latlng.lat;
-                const lng = e.latlng.lng;
-                
-                document.getElementById('lat').value = lat;
-                document.getElementById('lng').value = lng;
-
-                const isRent = document.getElementById('listingType').value === 'rent';
-                if (currentMarker) mapPicker.removeLayer(currentMarker);
-                currentMarker = L.marker([lat, lng], { icon: getCustomIcon(isRent) }).addTo(mapPicker);
+                setPickedCoordinates(e.latlng.lat, e.latlng.lng, mapPicker.getZoom(), `📍 تم تحديد الموقع يدوياً على الخريطة (${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)})`);
             });
         }
 
@@ -1081,10 +1682,13 @@
             const filteredKeys = sortedKeys.filter(key => {
                 const prop = allPropertiesCache[key];
                 if (!prop) return false;
+                const lType = prop.listingType || 'sale';
                 if (currentAdminListFilter === 'featured') return prop.isFeatured === true;
                 if (currentAdminListFilter === 'pinned') return isPropertyPinned(prop);
-                if (currentAdminListFilter === 'sale') return (prop.listingType || 'sale') === 'sale';
-                if (currentAdminListFilter === 'rent') return prop.listingType === 'rent';
+                if (currentAdminListFilter === 'sale') return lType === 'sale';
+                if (currentAdminListFilter === 'rent') return lType === 'rent';
+                if (currentAdminListFilter === 'installment') return lType === 'installment';
+                if (currentAdminListFilter === 'investment') return lType === 'investment';
                 if (currentAdminListFilter === 'sold') return prop.isSold === true;
                 return true;
             });
@@ -1097,9 +1701,16 @@
             filteredKeys.forEach(key => {
                 const prop = allPropertiesCache[key];
                 const thumbImg = prop.coverImage || (prop.images && prop.images[0]) || prop.image || 'https://via.placeholder.com/60?text=BLAN';
-                const isRent = prop.listingType === 'rent';
+                const lType = prop.listingType || 'sale';
+                const isRent = lType === 'rent';
                 const pinned = isPropertyPinned(prop);
-                const badgeText = isRent ? (prop.isSold ? 'تم التأجير' : 'إيجار') : (prop.isSold ? 'تم البيع' : 'بيع');
+
+                let badgeText = 'بيع';
+                if (isRent) badgeText = prop.isSold ? 'تم التأجير' : 'إيجار';
+                else if (lType === 'installment') badgeText = prop.isSold ? 'تم بيع المشروع كامل' : 'عروض للتقسيط';
+                else if (lType === 'investment') badgeText = prop.isSold ? 'تم البيع' : 'فرص استثمارية';
+                else if (prop.isSold) badgeText = 'تم البيع';
+
                 const badgeColor = prop.isSold ? '#dc3545' : '#198754';
                 const priorityText = pinned ? 'مثبّت بالواجهة' : (prop.isFeatured ? 'مميز يتصدر' : 'عادي');
 
@@ -1180,16 +1791,34 @@
         });
 
         function renderClientRequests() {
-            const reqKeys = Object.keys(allClientRequestsCache).reverse();
+            const rawKeys = Object.keys(allClientRequestsCache);
+            const reqKeys = rawKeys.reverse();
             const container = document.getElementById('clientRequestsList');
 
             document.getElementById('statRequests').innerText = reqKeys.length;
+
+            const isClientsTabOpen = document.getElementById('section-clients') && document.getElementById('section-clients').classList.contains('active');
+            let unreadCount = 0;
+            rawKeys.forEach(k => {
+                const req = allClientRequestsCache[k] || {};
+                const reqTime = Number(req.timestamp || 0);
+                if (reqTime > lastSeenRequestTimestamp) {
+                    unreadCount++;
+                }
+            });
+
+            if (isClientsTabOpen && unreadCount > 0) {
+                markAllRequestsAsRead();
+                unreadCount = 0;
+            }
+
             const badge = document.getElementById('tabClientBadge');
-            if (reqKeys.length > 0 && !clientRequestsViewed) {
+            if (unreadCount > 0) {
                 badge.style.display = 'inline-block';
-                badge.innerText = reqKeys.length;
+                badge.innerText = unreadCount;
             } else {
                 badge.style.display = 'none';
+                badge.innerText = '0';
             }
 
             if (reqKeys.length === 0) {
@@ -1291,6 +1920,13 @@
             document.getElementById('editKey').value = key;
             document.getElementById('propertyId').value = prop.propertyId || '';
             document.getElementById('listingType').value = prop.listingType || 'sale';
+            installmentUnitsData = Array.isArray(prop.installmentUnits) && prop.installmentUnits.length > 0
+                ? JSON.parse(JSON.stringify(prop.installmentUnits))
+                : [createEmptyInstallmentUnit()];
+            investmentUnitsData = Array.isArray(prop.investmentUnits) && prop.investmentUnits.length > 0
+                ? JSON.parse(JSON.stringify(prop.investmentUnits))
+                : [createEmptyInvestmentUnit(prop.type || 'أرض')];
+
             toggleListingFields(prop.type || (prop.listingType === 'rent' ? 'استئجار عقار سكني' : 'شقة سوبر ديلوكس'));
 
             document.getElementById('isFeatured').checked = prop.isFeatured || false;
@@ -1301,9 +1937,12 @@
             document.getElementById('layout').value = prop.layout || '';
             document.getElementById('legalStatus').value = prop.legalStatus || 'طابو أخضر';
             document.getElementById('price').value = prop.price || '';
+            document.getElementById('investmentFinalPrice').value = prop.investmentFinalPrice || prop.price || '';
             document.getElementById('bazarStatus').value = prop.bazarStatus || 'قابل للتفاوض (في بازار)';
             document.getElementById('location').value = prop.location || '';
             document.getElementById('notes').value = prop.notes || '';
+            document.getElementById('expectedProfit').value = prop.expectedProfit || '';
+            document.getElementById('googleMapsUrlInput').value = prop.googleMapsUrl || '';
             document.getElementById('instagramVideoUrl').value = prop.instagramVideoUrl || '';
             document.getElementById('whatsappNumber').value = prop.whatsappNumber || '963949041251';
             
@@ -1340,10 +1979,7 @@
             document.getElementById('lng').value = prop.lng || '';
 
             if (prop.lat && prop.lng) {
-                mapPicker.setView([prop.lat, prop.lng], 15);
-                const isRent = prop.listingType === 'rent';
-                if (currentMarker) mapPicker.removeLayer(currentMarker);
-                currentMarker = L.marker([prop.lat, prop.lng], { icon: getCustomIcon(isRent) }).addTo(mapPicker);
+                setPickedCoordinates(prop.lat, prop.lng, 15);
             }
 
             document.getElementById('formTitleText').innerText = "تعديل العقار السحابي (رقم: " + prop.propertyId + ")";
@@ -1358,6 +1994,12 @@
             document.getElementById('property-form').reset();
             document.getElementById('listingType').value = 'sale';
             document.getElementById('priority').value = 'normal';
+            installmentUnitsData = [createEmptyInstallmentUnit()];
+            investmentUnitsData = [createEmptyInvestmentUnit('أرض')];
+            document.getElementById('expectedProfit').value = '';
+            document.getElementById('investmentFinalPrice').value = '';
+            document.getElementById('googleMapsUrlInput').value = '';
+            document.getElementById('gmapsExtractStatus').innerText = '';
             toggleListingFields();
             selectedImagesBase64 = [];
             renderImagesPreview();
@@ -1388,11 +2030,16 @@
         window.handleCloudFormSubmit = async function(e) {
             e.preventDefault();
 
+            const gmapsInputVal = document.getElementById('googleMapsUrlInput').value.trim();
+            if (gmapsInputVal && (!document.getElementById('lat').value || !document.getElementById('lng').value)) {
+                extractCoordsFromGoogleMapsLink(gmapsInputVal, false);
+            }
+
             const lat = document.getElementById('lat').value;
             const lng = document.getElementById('lng').value;
 
             if (!lat || !lng) {
-                alert("⚠️ تنبيه: يرجى النقر على الخريطة لتحديد الموقع الجغرافي للعقار!");
+                alert("⚠️ تنبيه: يرجى تحديد موقع العقار على الخريطة أو لصق رابط يحتوي إحداثيات واضحة!");
                 return;
             }
 
@@ -1421,6 +2068,29 @@
                     ? (isPropertyPinned(existingProp) && existingProp.pinnedAt ? existingProp.pinnedAt : now)
                     : null;
 
+                let computedArea = document.getElementById('area').value.trim();
+                let computedFloor = document.getElementById('floor').value.trim();
+                let computedLayout = document.getElementById('layout').value.trim();
+                let computedLegal = listingType === 'rent' ? '' : document.getElementById('legalStatus').value;
+                let computedPrice = document.getElementById('price').value.trim();
+                let computedBazar = document.getElementById('bazarStatus').value;
+
+                if (listingType === 'installment') {
+                    const firstU = installmentUnitsData[0] || {};
+                    computedArea = firstU.area || '';
+                    computedFloor = firstU.floor || '';
+                    computedLayout = firstU.layout || '';
+                    computedLegal = firstU.legalStatus || '';
+                    computedPrice = firstU.totalPrice || firstU.monthlyInstallment || 'عروض تقسيط';
+                    computedBazar = firstU.bazarStatus || 'قابل للتفاوض (في بازار)';
+                } else if (listingType === 'investment') {
+                    const firstInv = investmentUnitsData[0] || {};
+                    computedArea = firstInv.area || '';
+                    computedLayout = firstInv.details || firstInv.subType || '';
+                    computedPrice = document.getElementById('investmentFinalPrice').value.trim() || firstInv.price || '';
+                    computedBazar = 'سعر نهائي';
+                }
+
                 const propertyData = {
                     propertyId: document.getElementById('propertyId').value.trim(),
                     listingType: listingType,
@@ -1431,14 +2101,19 @@
                     isSold: document.getElementById('isSold').checked,
                     priority: isPinned ? 'pinned' : 'normal',
                     type: document.getElementById('type').value,
-                    floor: document.getElementById('floor').value.trim(),
-                    area: document.getElementById('area').value.trim(),
-                    layout: document.getElementById('layout').value.trim(),
-                    legalStatus: listingType === 'rent' ? '' : document.getElementById('legalStatus').value,
-                    price: document.getElementById('price').value.trim(),
-                    bazarStatus: document.getElementById('bazarStatus').value,
+                    floor: computedFloor,
+                    area: computedArea,
+                    layout: computedLayout,
+                    legalStatus: computedLegal,
+                    price: computedPrice,
+                    bazarStatus: computedBazar,
                     location: document.getElementById('location').value.trim(),
                     notes: document.getElementById('notes').value.trim(),
+                    expectedProfit: listingType === 'investment' ? document.getElementById('expectedProfit').value.trim() : '',
+                    investmentFinalPrice: listingType === 'investment' ? document.getElementById('investmentFinalPrice').value.trim() : '',
+                    installmentUnits: listingType === 'installment' ? installmentUnitsData : null,
+                    investmentUnits: listingType === 'investment' ? investmentUnitsData : null,
+                    googleMapsUrl: gmapsInputVal,
                     instagramVideoUrl: document.getElementById('instagramVideoUrl').value.trim(),
                     whatsappNumber: document.getElementById('whatsappNumber').value.trim(),
                     coverImage: selectedImagesBase64[0],
