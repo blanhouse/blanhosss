@@ -882,6 +882,12 @@
             box-shadow: var(--shadow-sm);
         }
 
+        .scroll-sentinel {
+            grid-column: 1 / -1;
+            height: 12px;
+            width: 100%;
+        }
+
         #detailViewSection {
             display: none;
             max-width: 960px;
@@ -2049,11 +2055,11 @@
         const DEFAULT_WA_NUMBER = "963949041251";
         const DAMASCUS_CENTER = [33.5138, 36.2765];
         const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
-        const PROPS_CACHE_KEY = 'blan_properties_cache_v1';
-        const COVER_CACHE_KEY = 'blan_covers_cache_v1';
-        const INITIAL_CARD_BATCH = 8;
-        const BACKGROUND_CARD_BATCH = 12;
-        const BACKGROUND_MAP_BATCH = 35;
+        const BATCH_SIZE = 12;
+        const LOCAL_PROPS_CACHE_KEY = "blan_cached_properties_v1";
+        const LOCAL_IMGS_CACHE_KEY = "blan_cached_images_v1";
+        const IDB_NAME = "blan_house_db_v1";
+        const IDB_STORE = "cache_store";
 
         const BLAN_HOUSE_LOGO_SVG =
             'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -2161,7 +2167,6 @@
 
         let propertiesData = {};
         let propertyImagesCache = {};
-        let coverCacheMap = {};
         let fetchedImageKeys = new Set();
         let currentMode = 'all';
         let mapListingFilter = 'all';
@@ -2174,11 +2179,12 @@
         let matchedKeysForAlert = [];
         let lastNotifiedMatchedCount = 0;
 
-        let cardStreamJobId = 0;
-        let mapStreamJobId = 0;
-
         let appliedHomeFilter = { region: '', type: '', price: '' };
         let appliedMapFilter = { region: '', type: '', price: '' };
+
+        let visibleCount = BATCH_SIZE;
+        let currentFilteredList = [];
+        let sentinelObserver = null;
 
         let detailPhotos = [];
         let detailPhotoIndex = 0;
@@ -2197,68 +2203,63 @@
         let userRadiusCircle = null;
         let isSinglePropertyMapMode = false;
 
-        function loadLocalCache() {
-            try {
-                const rawProps = localStorage.getItem(PROPS_CACHE_KEY);
-                if (rawProps) {
-                    const parsed = JSON.parse(rawProps);
-                    if (parsed && typeof parsed === 'object') propertiesData = parsed;
-                }
-            } catch (_) {}
-            try {
-                const rawCovers = localStorage.getItem(COVER_CACHE_KEY);
-                if (rawCovers) {
-                    const parsedCovers = JSON.parse(rawCovers);
-                    if (parsedCovers && typeof parsedCovers === 'object') coverCacheMap = parsedCovers;
-                }
-            } catch (_) {}
-        }
-
-        function savePropertiesLocalCache(data) {
-            try {
-                const slim = {};
-                Object.keys(data || {}).forEach((k) => {
-                    const p = data[k];
-                    if (!p || typeof p !== 'object') return;
-                    slim[k] = {
-                        propertyId: p.propertyId,
-                        listingType: p.listingType,
-                        isFeatured: p.isFeatured,
-                        featuredAt: p.featuredAt,
-                        isPinned: p.isPinned,
-                        pinnedAt: p.pinnedAt,
-                        priority: p.priority,
-                        isSold: p.isSold,
-                        type: p.type,
-                        floor: p.floor,
-                        area: p.area,
-                        layout: p.layout,
-                        legalStatus: p.legalStatus,
-                        price: p.price,
-                        bazarStatus: p.bazarStatus,
-                        location: p.location,
-                        notes: p.notes,
-                        expectedProfit: p.expectedProfit,
-                        investmentFinalPrice: p.investmentFinalPrice,
-                        installmentUnits: p.installmentUnits,
-                        investmentUnits: p.investmentUnits,
-                        googleMapsUrl: p.googleMapsUrl,
-                        instagramVideoUrl: p.instagramVideoUrl,
-                        whatsappNumber: p.whatsappNumber,
-                        coverImage: p.coverImage || p.image || '',
-                        lat: p.lat,
-                        lng: p.lng,
-                        createdAt: p.createdAt,
-                        updatedAt: p.updatedAt
+        function openCacheDB() {
+            return new Promise((resolve) => {
+                if (!('indexedDB' in window)) return resolve(null);
+                try {
+                    const req = indexedDB.open(IDB_NAME, 1);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) {
+                            db.createObjectStore(IDB_STORE);
+                        }
                     };
-                });
-                localStorage.setItem(PROPS_CACHE_KEY, JSON.stringify(slim));
-            } catch (_) {}
+                    req.onsuccess = (e) => resolve(e.target.result);
+                    req.onerror = () => resolve(null);
+                } catch (_) {
+                    resolve(null);
+                }
+            });
         }
 
-        function saveCoversLocalCache() {
+        async function readCacheEntry(key) {
+            const db = await openCacheDB();
+            if (db) {
+                try {
+                    const val = await new Promise((resolve) => {
+                        const tx = db.transaction(IDB_STORE, 'readonly');
+                        const store = tx.objectStore(IDB_STORE);
+                        const r = store.get(key);
+                        r.onsuccess = () => resolve(r.result);
+                        r.onerror = () => resolve(null);
+                    });
+                    if (val) return val;
+                } catch (_) {}
+            }
             try {
-                localStorage.setItem(COVER_CACHE_KEY, JSON.stringify(coverCacheMap));
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        async function writeCacheEntry(key, value) {
+            const db = await openCacheDB();
+            if (db) {
+                try {
+                    await new Promise((resolve) => {
+                        const tx = db.transaction(IDB_STORE, 'readwrite');
+                        const store = tx.objectStore(IDB_STORE);
+                        store.put(value, key);
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => resolve();
+                    });
+                    return;
+                } catch (_) {}
+            }
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
             } catch (_) {}
         }
 
@@ -2395,7 +2396,7 @@
                 toast("تمت الإضافة إلى المفضلة");
             }
             setFavs(list);
-            renderCardsList();
+            renderCardsList(false);
             refreshDetailFavButton();
         }
 
@@ -2409,7 +2410,7 @@
                 showSection('home');
                 updateFavViewState();
                 window.scrollTo({ top: 0, behavior: 'instant' });
-                renderCardsList();
+                renderCardsList(true);
             } else {
                 exitFavoritesView();
             }
@@ -2426,7 +2427,7 @@
                 if (!isSinglePropertyMapMode) refreshMapMarkersForCurrentFilter();
             } else {
                 showSection('home');
-                renderCardsList();
+                renderCardsList(false);
                 setTimeout(() => window.scrollTo({ top: savedScrollBeforeFav, behavior: 'instant' }), 30);
             }
         }
@@ -2685,7 +2686,7 @@
 
             const matches = Object.keys(propertiesData).filter(k => {
                 const p = propertiesData[k];
-                if (!p || typeof p !== 'object' || p.isSold) return false;
+                if (!p || p.isSold) return false;
                 if (pref.listingType && pref.listingType !== 'all' && (p.listingType || 'sale') !== pref.listingType) return false;
                 if (pref.region && !regionMatches(p.location, pref.region)) return false;
                 if (pref.propertyType) {
@@ -2819,9 +2820,6 @@
             if (propertyImagesCache[key] && propertyImagesCache[key].length > 0) {
                 return propertyImagesCache[key][0];
             }
-            if (coverCacheMap[key]) {
-                return coverCacheMap[key];
-            }
             const inlinePhotos = collectInlinePropPhotos(prop);
             if (inlinePhotos.length > 0) return inlinePhotos[0];
             return BLAN_HOUSE_LOGO_SVG;
@@ -2829,7 +2827,6 @@
 
         function applyCachedPhotoToCardImg(key, src) {
             if (!src || src === BLAN_HOUSE_LOGO_SVG) return;
-            coverCacheMap[key] = src;
             const imgEl = document.querySelector(`img[data-prop-key="${key}"]`);
             if (imgEl && imgEl.getAttribute('src') !== src) {
                 imgEl.src = src;
@@ -2853,33 +2850,23 @@
                     }
                     if (combined.length > 0) {
                         propertyImagesCache[key] = combined;
-                        coverCacheMap[key] = combined[0];
-                        saveCoversLocalCache();
                         applyCachedPhotoToCardImg(key, combined[0]);
+                        writeCacheEntry(LOCAL_IMGS_CACHE_KEY, propertyImagesCache);
                     }
                 })
                 .catch(() => {});
         }
 
         function preloadListingCoverPhotos(items) {
-            let queueIdx = 0;
-            const pump = () => {
-                const slice = items.slice(queueIdx, queueIdx + 6);
-                queueIdx += 6;
-                slice.forEach(({ key, prop }) => {
-                    ensureListingThumbnail(key, prop);
-                    const src = getPrimaryPhoto(key, prop);
-                    if (src && src !== BLAN_HOUSE_LOGO_SVG) {
-                        const preImg = new Image();
-                        preImg.decoding = 'async';
-                        preImg.src = src;
-                    }
-                });
-                if (queueIdx < items.length) {
-                    setTimeout(pump, 60);
+            items.slice(0, Math.min(items.length, visibleCount + 6)).forEach(({ key, prop }) => {
+                ensureListingThumbnail(key, prop);
+                const src = getPrimaryPhoto(key, prop);
+                if (src && src !== BLAN_HOUSE_LOGO_SVG) {
+                    const preImg = new Image();
+                    preImg.decoding = 'async';
+                    preImg.src = src;
                 }
-            };
-            pump();
+            });
         }
 
         async function loadAllPropertyPhotos(key, prop) {
@@ -2900,8 +2887,7 @@
 
             if (collected.length > 0) {
                 propertyImagesCache[key] = collected;
-                coverCacheMap[key] = collected[0];
-                saveCoversLocalCache();
+                writeCacheEntry(LOCAL_IMGS_CACHE_KEY, propertyImagesCache);
             }
             return collected;
         }
@@ -2970,7 +2956,7 @@
 
             const types = new Set();
             Object.values(propertiesData).forEach(p => {
-                if (!p || typeof p !== 'object' || !p.type) return;
+                if (!p || !p.type) return;
                 const m = p.listingType || 'sale';
                 if (currentMode === 'all' || currentMode === m) types.add(p.type.trim());
             });
@@ -3004,7 +2990,7 @@
 
             const types = new Set();
             Object.values(propertiesData).forEach(p => {
-                if (!p || typeof p !== 'object' || !p.type) return;
+                if (!p || !p.type) return;
                 const m = p.listingType || 'sale';
                 if (mapListingFilter === 'all' || mapListingFilter === m) types.add(p.type.trim());
             });
@@ -3039,7 +3025,7 @@
                 type: document.getElementById('propTypeSelect').value,
                 price: document.getElementById('priceInput').value.trim()
             };
-            renderCardsList();
+            renderCardsList(true);
         }
 
         function regionMatches(locRaw, selected) {
@@ -3069,7 +3055,7 @@
             const result = Object.keys(propertiesData)
                 .map(key => ({ key, prop: propertiesData[key] }))
                 .filter(({ key, prop }) => {
-                    if (!prop || typeof prop !== 'object') return false;
+                    if (!prop) return false;
                     const mode = prop.listingType || 'sale';
                     if (activeFilterMode !== 'all' && mode !== activeFilterMode) return false;
                     if (!regionMatches(prop.location, selectedReg)) return false;
@@ -3131,7 +3117,7 @@
             return formatCardArabicDollar(prop.price, isRent);
         }
 
-        function buildEstateCardElement(key, prop, favs, idx) {
+        function buildCardElement(key, prop, idx, favs) {
             const isRent = prop.listingType === 'rent';
             const modeLabel = getListingModeLabel(prop);
             const soldLabel = getSoldStatusLabel(prop);
@@ -3142,9 +3128,10 @@
 
             const card = document.createElement('article');
             card.className = 'estate-card' + (prop.isFeatured ? ' featured-item' : '');
+            card.dataset.propKey = key;
             card.innerHTML = `
                 <div class="estate-thumb" onclick="openPropertyDetail('${key}')">
-                    <img src="${thumbSrc}" data-prop-key="${key}" alt="${prop.type || 'عقار'}" ${fetchPriorityAttr} onerror="this.onerror=null;this.src='${BLAN_HOUSE_LOGO_SVG}';">
+                    <img src="${thumbSrc}" data-prop-key="${key}" alt="${prop.type || 'عقار'}" ${fetchPriorityAttr}>
                     <div class="card-top-badges">
                         ${prop.isFeatured ? '<span class="pill-tag tag-gold">مميز</span>' : ''}
                         <span class="pill-tag tag-olive">${modeLabel}</span>
@@ -3193,17 +3180,78 @@
             return card;
         }
 
-        function renderCardsList() {
-            const list = getFilteredItems();
+        function attachScrollSentinel() {
+            if (sentinelObserver) {
+                sentinelObserver.disconnect();
+                sentinelObserver = null;
+            }
+            const grid = document.getElementById('cardsGrid');
+            if (!grid) return;
+
+            if (visibleCount >= currentFilteredList.length) return;
+
+            const sentinel = document.createElement('div');
+            sentinel.className = 'scroll-sentinel';
+            sentinel.id = 'cardsScrollSentinel';
+            grid.appendChild(sentinel);
+
+            if ('IntersectionObserver' in window) {
+                sentinelObserver = new IntersectionObserver((entries) => {
+                    if (entries.some(e => e.isIntersecting)) {
+                        appendNextBatch();
+                    }
+                }, { rootMargin: '420px 0px' });
+                sentinelObserver.observe(sentinel);
+            }
+        }
+
+        function appendNextBatch() {
+            if (visibleCount >= currentFilteredList.length) return;
             const grid = document.getElementById('cardsGrid');
             const favs = getFavs();
-            const jobId = ++cardStreamJobId;
+            const prevCount = visibleCount;
+            visibleCount = Math.min(currentFilteredList.length, visibleCount + BATCH_SIZE);
+
+            const oldSentinel = document.getElementById('cardsScrollSentinel');
+            if (oldSentinel) oldSentinel.remove();
+
+            const slice = currentFilteredList.slice(prevCount, visibleCount);
+            preloadListingCoverPhotos(currentFilteredList);
+
+            slice.forEach(({ key, prop }, offset) => {
+                grid.appendChild(buildCardElement(key, prop, prevCount + offset, favs));
+            });
+
+            attachScrollSentinel();
+        }
+
+        function renderCardsList(resetBatch = true) {
+            const list = getFilteredItems();
+            currentFilteredList = list;
+            const grid = document.getElementById('cardsGrid');
+            const favs = getFavs();
+
+            if (resetBatch) {
+                visibleCount = BATCH_SIZE;
+            } else {
+                visibleCount = Math.max(BATCH_SIZE, Math.min(visibleCount, list.length));
+            }
+
+            preloadListingCoverPhotos(list);
 
             document.getElementById('resultsCountText').textContent =
                 onlyFavorites ? `عدد العروض في المفضلة: ${list.length}` : `عدد العقارات: ${list.length}`;
             grid.innerHTML = '';
 
             if (list.length === 0) {
+                if (Object.keys(propertiesData).length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-result-card">
+                            <p style="font-size:0.96rem;font-weight:700;color:var(--olive-primary);">جاري تحميل العروض...</p>
+                        </div>
+                    `;
+                    return;
+                }
                 grid.innerHTML = `
                     <div class="empty-result-card">
                         <p style="font-size:0.96rem;font-weight:700;color:var(--olive-primary);margin-bottom:10px;">
@@ -3221,39 +3269,12 @@
                 return;
             }
 
-            const firstBatch = list.slice(0, INITIAL_CARD_BATCH);
-            const firstFrag = document.createDocumentFragment();
-            firstBatch.forEach(({ key, prop }, idx) => {
-                firstFrag.appendChild(buildEstateCardElement(key, prop, favs, idx));
+            const initialSlice = list.slice(0, Math.min(list.length, visibleCount));
+            initialSlice.forEach(({ key, prop }, idx) => {
+                grid.appendChild(buildCardElement(key, prop, idx, favs));
             });
-            grid.appendChild(firstFrag);
-            preloadListingCoverPhotos(firstBatch);
 
-            let cursor = INITIAL_CARD_BATCH;
-            if (cursor < list.length) {
-                const scheduleNext = () => {
-                    if (jobId !== cardStreamJobId) return;
-                    const nextBatch = list.slice(cursor, cursor + BACKGROUND_CARD_BATCH);
-                    if (nextBatch.length === 0) return;
-
-                    const frag = document.createDocumentFragment();
-                    nextBatch.forEach(({ key, prop }, i) => {
-                        frag.appendChild(buildEstateCardElement(key, prop, favs, cursor + i));
-                    });
-                    grid.appendChild(frag);
-                    preloadListingCoverPhotos(nextBatch);
-                    cursor += nextBatch.length;
-
-                    if (cursor < list.length) {
-                        if (typeof requestAnimationFrame === 'function') {
-                            requestAnimationFrame(() => setTimeout(scheduleNext, 35));
-                        } else {
-                            setTimeout(scheduleNext, 45);
-                        }
-                    }
-                };
-                setTimeout(scheduleNext, 30);
-            }
+            attachScrollSentinel();
         }
 
         function resetAllFilters() {
@@ -3283,7 +3304,7 @@
             onlyFavorites = false;
             document.getElementById('favFilterBtn').classList.remove('active-chip');
             showSection('home');
-            renderCardsList();
+            renderCardsList(false);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -3294,7 +3315,7 @@
                 if (!isSinglePropertyMapMode) refreshMapMarkersForCurrentFilter();
             } else {
                 showSection('home');
-                renderCardsList();
+                renderCardsList(false);
                 setTimeout(() => window.scrollTo({ top: savedScrollBeforeDetail, behavior: 'instant' }), 30);
             }
         }
@@ -3500,6 +3521,7 @@
             }).addTo(mapInstance);
 
             priceMarkersGroup = L.layerGroup().addTo(mapInstance);
+            setTimeout(() => mapInstance.invalidateSize(), 120);
         }
 
         function syncMapModeButtons() {
@@ -3573,40 +3595,26 @@
 
         function drawPriceMarkersOnMap(items) {
             if (!mapInitialized || !priceMarkersGroup) return;
-            const jobId = ++mapStreamJobId;
             priceMarkersGroup.clearLayers();
             if (isSinglePropertyMapMode) return;
 
-            const validItems = items.filter(({ prop }) => prop && prop.lat && prop.lng);
-            let cursor = 0;
+            items.forEach(({ key, prop }) => {
+                if (!prop || !prop.lat || !prop.lng) return;
+                const isRent = prop.listingType === 'rent';
+                const priceLabel = formatMapCompactDollar(prop.price);
+                const isNew = isNewWithinOneMonth(prop);
 
-            const pumpMarkers = () => {
-                if (jobId !== mapStreamJobId || isSinglePropertyMapMode) return;
-                const batch = validItems.slice(cursor, cursor + BACKGROUND_MAP_BATCH);
-                batch.forEach(({ key, prop }) => {
-                    const isRent = prop.listingType === 'rent';
-                    const priceLabel = formatMapCompactDollar(prop.price);
-                    const isNew = isNewWithinOneMonth(prop);
-
-                    const iconHtml = L.divIcon({
-                        html: `<div class="price-tag-marker ${isRent ? 'rent-price' : ''}">${isNew ? '<span class="map-new-badge">جديد</span>' : ''}<span>${priceLabel}</span></div>`,
-                        className: '',
-                        iconSize: [0, 0],
-                        iconAnchor: [0, 0]
-                    });
-
-                    const m = L.marker([Number(prop.lat), Number(prop.lng)], { icon: iconHtml });
-                    m.on('click', () => openPropertyDetail(key));
-                    priceMarkersGroup.addLayer(m);
+                const iconHtml = L.divIcon({
+                    html: `<div class="price-tag-marker ${isRent ? 'rent-price' : ''}">${isNew ? '<span class="map-new-badge">جديد</span>' : ''}<span>${priceLabel}</span></div>`,
+                    className: '',
+                    iconSize: [0, 0],
+                    iconAnchor: [0, 0]
                 });
-                cursor += batch.length;
 
-                if (cursor < validItems.length) {
-                    setTimeout(pumpMarkers, 25);
-                }
-            };
-
-            pumpMarkers();
+                const m = L.marker([Number(prop.lat), Number(prop.lng)], { icon: iconHtml });
+                m.on('click', () => openPropertyDetail(key));
+                priceMarkersGroup.addLayer(m);
+            });
         }
 
         function placeUserMarkerOnMap(lat, lng, radiusMeters = 10000, zoomLevel = 12) {
@@ -3760,9 +3768,29 @@
             box.style.display = 'block';
         }
 
+        async function hydrateFromLocalCache() {
+            const [cachedProps, cachedImgs] = await Promise.all([
+                readCacheEntry(LOCAL_PROPS_CACHE_KEY),
+                readCacheEntry(LOCAL_IMGS_CACHE_KEY)
+            ]);
+
+            if (cachedImgs && typeof cachedImgs === 'object') {
+                propertyImagesCache = cachedImgs;
+            }
+
+            if (cachedProps && typeof cachedProps === 'object' && Object.keys(cachedProps).length > 0) {
+                propertiesData = cachedProps;
+                fillRegionAndTypeFilters();
+                renderCardsList(true);
+                evaluateMatchedAlerts();
+                if (mapInitialized && !isSinglePropertyMapMode) {
+                    refreshMapMarkersForCurrentFilter();
+                }
+            }
+        }
+
         database.ref('property_images').on('value', (snap) => {
             const allImgs = snap.val() || {};
-            if (!allImgs || typeof allImgs !== 'object') return;
             Object.keys(allImgs).forEach((key) => {
                 const imgs = extractPhotoArray(allImgs[key] && (allImgs[key].images || allImgs[key].photos || allImgs[key]));
                 if (imgs.length > 0) {
@@ -3770,22 +3798,20 @@
                     const merged = inline.slice();
                     imgs.forEach((u) => { if (!merged.includes(u)) merged.push(u); });
                     propertyImagesCache[key] = merged;
-                    coverCacheMap[key] = merged[0];
                     applyCachedPhotoToCardImg(key, merged[0]);
                 }
             });
-            saveCoversLocalCache();
-        }, () => {});
+            writeCacheEntry(LOCAL_IMGS_CACHE_KEY, propertyImagesCache);
+        });
 
         database.ref('properties').on('value', (snap) => {
-            const val = snap.val();
-            propertiesData = (val && typeof val === 'object') ? val : {};
-            savePropertiesLocalCache(propertiesData);
+            propertiesData = snap.val() || {};
+            writeCacheEntry(LOCAL_PROPS_CACHE_KEY, propertiesData);
             fillRegionAndTypeFilters();
-            renderCardsList();
+            renderCardsList(false);
             evaluateMatchedAlerts();
 
-            if (mapInitialized && document.getElementById('mapViewSection').style.display === 'block' && !isSinglePropertyMapMode) {
+            if (mapInitialized && !isSinglePropertyMapMode) {
                 refreshMapMarkersForCurrentFilter();
             }
 
@@ -3794,22 +3820,24 @@
             if (target && propertiesData[target]) {
                 openPropertyDetail(target);
             }
-        }, () => {
-            if (Object.keys(propertiesData).length === 0) {
-                document.getElementById('resultsCountText').textContent = 'تعذر جلب العروض، تحقق من الاتصال بالإنترنت.';
-            }
         });
 
-        loadLocalCache();
+        window.addEventListener('scroll', () => {
+            if (document.getElementById('homeListingsSection').style.display === 'none') return;
+            if (visibleCount >= currentFilteredList.length) return;
+            const docHeight = document.documentElement.scrollHeight;
+            const scrolled = window.scrollY + window.innerHeight;
+            if (docHeight - scrolled < 450) {
+                appendNextBatch();
+            }
+        }, { passive: true });
+
         initBrandLogo();
         setFavs(getFavs());
         syncClientHeader();
         populateUnifiedDropdowns();
         populateCountryCodes();
-        if (Object.keys(propertiesData).length > 0) {
-            fillRegionAndTypeFilters();
-            renderCardsList();
-        }
+        hydrateFromLocalCache();
     </script>
 </body>
 </html>
