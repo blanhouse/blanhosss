@@ -2049,6 +2049,11 @@
         const DEFAULT_WA_NUMBER = "963949041251";
         const DAMASCUS_CENTER = [33.5138, 36.2765];
         const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+        const PROPS_CACHE_KEY = 'blan_properties_cache_v1';
+        const COVER_CACHE_KEY = 'blan_covers_cache_v1';
+        const INITIAL_CARD_BATCH = 8;
+        const BACKGROUND_CARD_BATCH = 12;
+        const BACKGROUND_MAP_BATCH = 35;
 
         const BLAN_HOUSE_LOGO_SVG =
             'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -2156,6 +2161,7 @@
 
         let propertiesData = {};
         let propertyImagesCache = {};
+        let coverCacheMap = {};
         let fetchedImageKeys = new Set();
         let currentMode = 'all';
         let mapListingFilter = 'all';
@@ -2167,6 +2173,9 @@
         let previousViewBeforeFav = 'home';
         let matchedKeysForAlert = [];
         let lastNotifiedMatchedCount = 0;
+
+        let cardStreamJobId = 0;
+        let mapStreamJobId = 0;
 
         let appliedHomeFilter = { region: '', type: '', price: '' };
         let appliedMapFilter = { region: '', type: '', price: '' };
@@ -2187,6 +2196,71 @@
         let userGeoMarker = null;
         let userRadiusCircle = null;
         let isSinglePropertyMapMode = false;
+
+        function loadLocalCache() {
+            try {
+                const rawProps = localStorage.getItem(PROPS_CACHE_KEY);
+                if (rawProps) {
+                    const parsed = JSON.parse(rawProps);
+                    if (parsed && typeof parsed === 'object') propertiesData = parsed;
+                }
+            } catch (_) {}
+            try {
+                const rawCovers = localStorage.getItem(COVER_CACHE_KEY);
+                if (rawCovers) {
+                    const parsedCovers = JSON.parse(rawCovers);
+                    if (parsedCovers && typeof parsedCovers === 'object') coverCacheMap = parsedCovers;
+                }
+            } catch (_) {}
+        }
+
+        function savePropertiesLocalCache(data) {
+            try {
+                const slim = {};
+                Object.keys(data || {}).forEach((k) => {
+                    const p = data[k];
+                    if (!p || typeof p !== 'object') return;
+                    slim[k] = {
+                        propertyId: p.propertyId,
+                        listingType: p.listingType,
+                        isFeatured: p.isFeatured,
+                        featuredAt: p.featuredAt,
+                        isPinned: p.isPinned,
+                        pinnedAt: p.pinnedAt,
+                        priority: p.priority,
+                        isSold: p.isSold,
+                        type: p.type,
+                        floor: p.floor,
+                        area: p.area,
+                        layout: p.layout,
+                        legalStatus: p.legalStatus,
+                        price: p.price,
+                        bazarStatus: p.bazarStatus,
+                        location: p.location,
+                        notes: p.notes,
+                        expectedProfit: p.expectedProfit,
+                        investmentFinalPrice: p.investmentFinalPrice,
+                        installmentUnits: p.installmentUnits,
+                        investmentUnits: p.investmentUnits,
+                        googleMapsUrl: p.googleMapsUrl,
+                        instagramVideoUrl: p.instagramVideoUrl,
+                        whatsappNumber: p.whatsappNumber,
+                        coverImage: p.coverImage || p.image || '',
+                        lat: p.lat,
+                        lng: p.lng,
+                        createdAt: p.createdAt,
+                        updatedAt: p.updatedAt
+                    };
+                });
+                localStorage.setItem(PROPS_CACHE_KEY, JSON.stringify(slim));
+            } catch (_) {}
+        }
+
+        function saveCoversLocalCache() {
+            try {
+                localStorage.setItem(COVER_CACHE_KEY, JSON.stringify(coverCacheMap));
+            } catch (_) {}
+        }
 
         function toast(msg) {
             const el = document.getElementById('toastBar');
@@ -2611,7 +2685,7 @@
 
             const matches = Object.keys(propertiesData).filter(k => {
                 const p = propertiesData[k];
-                if (!p || p.isSold) return false;
+                if (!p || typeof p !== 'object' || p.isSold) return false;
                 if (pref.listingType && pref.listingType !== 'all' && (p.listingType || 'sale') !== pref.listingType) return false;
                 if (pref.region && !regionMatches(p.location, pref.region)) return false;
                 if (pref.propertyType) {
@@ -2745,6 +2819,9 @@
             if (propertyImagesCache[key] && propertyImagesCache[key].length > 0) {
                 return propertyImagesCache[key][0];
             }
+            if (coverCacheMap[key]) {
+                return coverCacheMap[key];
+            }
             const inlinePhotos = collectInlinePropPhotos(prop);
             if (inlinePhotos.length > 0) return inlinePhotos[0];
             return BLAN_HOUSE_LOGO_SVG;
@@ -2752,6 +2829,7 @@
 
         function applyCachedPhotoToCardImg(key, src) {
             if (!src || src === BLAN_HOUSE_LOGO_SVG) return;
+            coverCacheMap[key] = src;
             const imgEl = document.querySelector(`img[data-prop-key="${key}"]`);
             if (imgEl && imgEl.getAttribute('src') !== src) {
                 imgEl.src = src;
@@ -2775,6 +2853,8 @@
                     }
                     if (combined.length > 0) {
                         propertyImagesCache[key] = combined;
+                        coverCacheMap[key] = combined[0];
+                        saveCoversLocalCache();
                         applyCachedPhotoToCardImg(key, combined[0]);
                     }
                 })
@@ -2782,15 +2862,24 @@
         }
 
         function preloadListingCoverPhotos(items) {
-            items.forEach(({ key, prop }) => {
-                ensureListingThumbnail(key, prop);
-                const src = getPrimaryPhoto(key, prop);
-                if (src && src !== BLAN_HOUSE_LOGO_SVG) {
-                    const preImg = new Image();
-                    preImg.decoding = 'async';
-                    preImg.src = src;
+            let queueIdx = 0;
+            const pump = () => {
+                const slice = items.slice(queueIdx, queueIdx + 6);
+                queueIdx += 6;
+                slice.forEach(({ key, prop }) => {
+                    ensureListingThumbnail(key, prop);
+                    const src = getPrimaryPhoto(key, prop);
+                    if (src && src !== BLAN_HOUSE_LOGO_SVG) {
+                        const preImg = new Image();
+                        preImg.decoding = 'async';
+                        preImg.src = src;
+                    }
+                });
+                if (queueIdx < items.length) {
+                    setTimeout(pump, 60);
                 }
-            });
+            };
+            pump();
         }
 
         async function loadAllPropertyPhotos(key, prop) {
@@ -2811,6 +2900,8 @@
 
             if (collected.length > 0) {
                 propertyImagesCache[key] = collected;
+                coverCacheMap[key] = collected[0];
+                saveCoversLocalCache();
             }
             return collected;
         }
@@ -2879,7 +2970,7 @@
 
             const types = new Set();
             Object.values(propertiesData).forEach(p => {
-                if (!p || !p.type) return;
+                if (!p || typeof p !== 'object' || !p.type) return;
                 const m = p.listingType || 'sale';
                 if (currentMode === 'all' || currentMode === m) types.add(p.type.trim());
             });
@@ -2913,7 +3004,7 @@
 
             const types = new Set();
             Object.values(propertiesData).forEach(p => {
-                if (!p || !p.type) return;
+                if (!p || typeof p !== 'object' || !p.type) return;
                 const m = p.listingType || 'sale';
                 if (mapListingFilter === 'all' || mapListingFilter === m) types.add(p.type.trim());
             });
@@ -2978,7 +3069,7 @@
             const result = Object.keys(propertiesData)
                 .map(key => ({ key, prop: propertiesData[key] }))
                 .filter(({ key, prop }) => {
-                    if (!prop) return false;
+                    if (!prop || typeof prop !== 'object') return false;
                     const mode = prop.listingType || 'sale';
                     if (activeFilterMode !== 'all' && mode !== activeFilterMode) return false;
                     if (!regionMatches(prop.location, selectedReg)) return false;
@@ -3040,12 +3131,73 @@
             return formatCardArabicDollar(prop.price, isRent);
         }
 
+        function buildEstateCardElement(key, prop, favs, idx) {
+            const isRent = prop.listingType === 'rent';
+            const modeLabel = getListingModeLabel(prop);
+            const soldLabel = getSoldStatusLabel(prop);
+            const isFav = favs.includes(key);
+            const thumbSrc = getPrimaryPhoto(key, prop);
+            const directVideoUrl = getDirectVideoUrl(prop);
+            const fetchPriorityAttr = idx < 4 ? 'fetchpriority="high"' : '';
+
+            const card = document.createElement('article');
+            card.className = 'estate-card' + (prop.isFeatured ? ' featured-item' : '');
+            card.innerHTML = `
+                <div class="estate-thumb" onclick="openPropertyDetail('${key}')">
+                    <img src="${thumbSrc}" data-prop-key="${key}" alt="${prop.type || 'عقار'}" ${fetchPriorityAttr} onerror="this.onerror=null;this.src='${BLAN_HOUSE_LOGO_SVG}';">
+                    <div class="card-top-badges">
+                        ${prop.isFeatured ? '<span class="pill-tag tag-gold">مميز</span>' : ''}
+                        <span class="pill-tag tag-olive">${modeLabel}</span>
+                        ${prop.isSold ? `<span class="pill-tag tag-danger">${soldLabel}</span>` : ''}
+                    </div>
+                    <button type="button" class="card-fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav(event, '${key}')" title="المفضلة">
+                        <svg class="ico"><use href="#i-heart"></use></svg>
+                    </button>
+                </div>
+
+                <div class="estate-body">
+                    <div class="estate-top-line">
+                        <span class="estate-type-first" title="${prop.type || 'عقار'}">${prop.type || 'عقار'}</span>
+                        <span class="estate-price">${formatPriceLabel(prop)}</span>
+                    </div>
+                    <div class="estate-place">
+                        <svg class="ico-sm"><use href="#i-pin"></use></svg>
+                        <span>${prop.location || 'سوريا'}</span>
+                    </div>
+                    <div class="estate-code-last">رقم العرض ${formatDisplayCode(prop.propertyId)}</div>
+
+                    <div class="estate-meta-row">
+                        ${prop.area ? `<span class="meta-chip"><svg class="ico-sm"><use href="#i-area"></use></svg><span>${prop.area} م²</span></span>` : ''}
+                        ${prop.layout ? `<span class="meta-chip"><svg class="ico-sm"><use href="#i-rooms"></use></svg><span>${prop.layout}</span></span>` : ''}
+                        ${!isRent && prop.legalStatus ? `<span class="meta-chip"><svg class="ico-sm"><use href="#i-doc"></use></svg><span>${prop.legalStatus}</span></span>` : ''}
+                        ${prop.floor ? `<span class="meta-chip"><span>${prop.floor}</span></span>` : ''}
+                    </div>
+
+                    <div class="estate-actions">
+                        <div class="estate-actions-top">
+                            <button type="button" class="act-btn act-detail" onclick="openPropertyDetail('${key}')">
+                                التفاصيل
+                            </button>
+                            ${directVideoUrl
+                                ? `<a href="${directVideoUrl}" target="_blank" rel="noopener noreferrer" class="act-btn act-video"><svg class="ico-sm"><use href="#i-video"></use></svg><span>الفيديو</span></a>`
+                                : `<button type="button" class="act-btn act-video" style="opacity:0.45;" onclick="toast('لا يوجد رابط فيديو مضاف لهذا العقار')"><svg class="ico-sm"><use href="#i-video"></use></svg><span>الفيديو</span></button>`
+                            }
+                        </div>
+                        <button type="button" class="act-map-wide" onclick="openSinglePropertyMap('${key}')">
+                            <svg class="ico-sm"><use href="#i-pin"></use></svg>
+                            <span>الخريطة</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
         function renderCardsList() {
             const list = getFilteredItems();
             const grid = document.getElementById('cardsGrid');
             const favs = getFavs();
-
-            preloadListingCoverPhotos(list);
+            const jobId = ++cardStreamJobId;
 
             document.getElementById('resultsCountText').textContent =
                 onlyFavorites ? `عدد العروض في المفضلة: ${list.length}` : `عدد العقارات: ${list.length}`;
@@ -3069,67 +3221,39 @@
                 return;
             }
 
-            list.forEach(({ key, prop }, idx) => {
-                const isRent = prop.listingType === 'rent';
-                const modeLabel = getListingModeLabel(prop);
-                const soldLabel = getSoldStatusLabel(prop);
-                const isFav = favs.includes(key);
-                const thumbSrc = getPrimaryPhoto(key, prop);
-                const directVideoUrl = getDirectVideoUrl(prop);
-                const fetchPriorityAttr = idx < 4 ? 'fetchpriority="high"' : '';
-
-                const card = document.createElement('article');
-                card.className = 'estate-card' + (prop.isFeatured ? ' featured-item' : '');
-                card.innerHTML = `
-                    <div class="estate-thumb" onclick="openPropertyDetail('${key}')">
-                        <img src="${thumbSrc}" data-prop-key="${key}" alt="${prop.type || 'عقار'}" ${fetchPriorityAttr}>
-                        <div class="card-top-badges">
-                            ${prop.isFeatured ? '<span class="pill-tag tag-gold">مميز</span>' : ''}
-                            <span class="pill-tag tag-olive">${modeLabel}</span>
-                            ${prop.isSold ? `<span class="pill-tag tag-danger">${soldLabel}</span>` : ''}
-                        </div>
-                        <button type="button" class="card-fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav(event, '${key}')" title="المفضلة">
-                            <svg class="ico"><use href="#i-heart"></use></svg>
-                        </button>
-                    </div>
-
-                    <div class="estate-body">
-                        <div class="estate-top-line">
-                            <span class="estate-type-first" title="${prop.type || 'عقار'}">${prop.type || 'عقار'}</span>
-                            <span class="estate-price">${formatPriceLabel(prop)}</span>
-                        </div>
-                        <div class="estate-place">
-                            <svg class="ico-sm"><use href="#i-pin"></use></svg>
-                            <span>${prop.location || 'سوريا'}</span>
-                        </div>
-                        <div class="estate-code-last">رقم العرض ${formatDisplayCode(prop.propertyId)}</div>
-
-                        <div class="estate-meta-row">
-                            ${prop.area ? `<span class="meta-chip"><svg class="ico-sm"><use href="#i-area"></use></svg><span>${prop.area} م²</span></span>` : ''}
-                            ${prop.layout ? `<span class="meta-chip"><svg class="ico-sm"><use href="#i-rooms"></use></svg><span>${prop.layout}</span></span>` : ''}
-                            ${!isRent && prop.legalStatus ? `<span class="meta-chip"><svg class="ico-sm"><use href="#i-doc"></use></svg><span>${prop.legalStatus}</span></span>` : ''}
-                            ${prop.floor ? `<span class="meta-chip"><span>${prop.floor}</span></span>` : ''}
-                        </div>
-
-                        <div class="estate-actions">
-                            <div class="estate-actions-top">
-                                <button type="button" class="act-btn act-detail" onclick="openPropertyDetail('${key}')">
-                                    التفاصيل
-                                </button>
-                                ${directVideoUrl
-                                    ? `<a href="${directVideoUrl}" target="_blank" rel="noopener noreferrer" class="act-btn act-video"><svg class="ico-sm"><use href="#i-video"></use></svg><span>الفيديو</span></a>`
-                                    : `<button type="button" class="act-btn act-video" style="opacity:0.45;" onclick="toast('لا يوجد رابط فيديو مضاف لهذا العقار')"><svg class="ico-sm"><use href="#i-video"></use></svg><span>الفيديو</span></button>`
-                                }
-                            </div>
-                            <button type="button" class="act-map-wide" onclick="openSinglePropertyMap('${key}')">
-                                <svg class="ico-sm"><use href="#i-pin"></use></svg>
-                                <span>الخريطة</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-                grid.appendChild(card);
+            const firstBatch = list.slice(0, INITIAL_CARD_BATCH);
+            const firstFrag = document.createDocumentFragment();
+            firstBatch.forEach(({ key, prop }, idx) => {
+                firstFrag.appendChild(buildEstateCardElement(key, prop, favs, idx));
             });
+            grid.appendChild(firstFrag);
+            preloadListingCoverPhotos(firstBatch);
+
+            let cursor = INITIAL_CARD_BATCH;
+            if (cursor < list.length) {
+                const scheduleNext = () => {
+                    if (jobId !== cardStreamJobId) return;
+                    const nextBatch = list.slice(cursor, cursor + BACKGROUND_CARD_BATCH);
+                    if (nextBatch.length === 0) return;
+
+                    const frag = document.createDocumentFragment();
+                    nextBatch.forEach(({ key, prop }, i) => {
+                        frag.appendChild(buildEstateCardElement(key, prop, favs, cursor + i));
+                    });
+                    grid.appendChild(frag);
+                    preloadListingCoverPhotos(nextBatch);
+                    cursor += nextBatch.length;
+
+                    if (cursor < list.length) {
+                        if (typeof requestAnimationFrame === 'function') {
+                            requestAnimationFrame(() => setTimeout(scheduleNext, 35));
+                        } else {
+                            setTimeout(scheduleNext, 45);
+                        }
+                    }
+                };
+                setTimeout(scheduleNext, 30);
+            }
         }
 
         function resetAllFilters() {
@@ -3449,26 +3573,40 @@
 
         function drawPriceMarkersOnMap(items) {
             if (!mapInitialized || !priceMarkersGroup) return;
+            const jobId = ++mapStreamJobId;
             priceMarkersGroup.clearLayers();
             if (isSinglePropertyMapMode) return;
 
-            items.forEach(({ key, prop }) => {
-                if (!prop || !prop.lat || !prop.lng) return;
-                const isRent = prop.listingType === 'rent';
-                const priceLabel = formatMapCompactDollar(prop.price);
-                const isNew = isNewWithinOneMonth(prop);
+            const validItems = items.filter(({ prop }) => prop && prop.lat && prop.lng);
+            let cursor = 0;
 
-                const iconHtml = L.divIcon({
-                    html: `<div class="price-tag-marker ${isRent ? 'rent-price' : ''}">${isNew ? '<span class="map-new-badge">جديد</span>' : ''}<span>${priceLabel}</span></div>`,
-                    className: '',
-                    iconSize: [0, 0],
-                    iconAnchor: [0, 0]
+            const pumpMarkers = () => {
+                if (jobId !== mapStreamJobId || isSinglePropertyMapMode) return;
+                const batch = validItems.slice(cursor, cursor + BACKGROUND_MAP_BATCH);
+                batch.forEach(({ key, prop }) => {
+                    const isRent = prop.listingType === 'rent';
+                    const priceLabel = formatMapCompactDollar(prop.price);
+                    const isNew = isNewWithinOneMonth(prop);
+
+                    const iconHtml = L.divIcon({
+                        html: `<div class="price-tag-marker ${isRent ? 'rent-price' : ''}">${isNew ? '<span class="map-new-badge">جديد</span>' : ''}<span>${priceLabel}</span></div>`,
+                        className: '',
+                        iconSize: [0, 0],
+                        iconAnchor: [0, 0]
+                    });
+
+                    const m = L.marker([Number(prop.lat), Number(prop.lng)], { icon: iconHtml });
+                    m.on('click', () => openPropertyDetail(key));
+                    priceMarkersGroup.addLayer(m);
                 });
+                cursor += batch.length;
 
-                const m = L.marker([Number(prop.lat), Number(prop.lng)], { icon: iconHtml });
-                m.on('click', () => openPropertyDetail(key));
-                priceMarkersGroup.addLayer(m);
-            });
+                if (cursor < validItems.length) {
+                    setTimeout(pumpMarkers, 25);
+                }
+            };
+
+            pumpMarkers();
         }
 
         function placeUserMarkerOnMap(lat, lng, radiusMeters = 10000, zoomLevel = 12) {
@@ -3624,6 +3762,7 @@
 
         database.ref('property_images').on('value', (snap) => {
             const allImgs = snap.val() || {};
+            if (!allImgs || typeof allImgs !== 'object') return;
             Object.keys(allImgs).forEach((key) => {
                 const imgs = extractPhotoArray(allImgs[key] && (allImgs[key].images || allImgs[key].photos || allImgs[key]));
                 if (imgs.length > 0) {
@@ -3631,29 +3770,46 @@
                     const merged = inline.slice();
                     imgs.forEach((u) => { if (!merged.includes(u)) merged.push(u); });
                     propertyImagesCache[key] = merged;
+                    coverCacheMap[key] = merged[0];
                     applyCachedPhotoToCardImg(key, merged[0]);
                 }
             });
-        });
+            saveCoversLocalCache();
+        }, () => {});
 
         database.ref('properties').on('value', (snap) => {
-            propertiesData = snap.val() || {};
+            const val = snap.val();
+            propertiesData = (val && typeof val === 'object') ? val : {};
+            savePropertiesLocalCache(propertiesData);
             fillRegionAndTypeFilters();
             renderCardsList();
             evaluateMatchedAlerts();
+
+            if (mapInitialized && document.getElementById('mapViewSection').style.display === 'block' && !isSinglePropertyMapMode) {
+                refreshMapMarkersForCurrentFilter();
+            }
 
             const params = new URLSearchParams(window.location.search);
             const target = params.get('propertyId');
             if (target && propertiesData[target]) {
                 openPropertyDetail(target);
             }
+        }, () => {
+            if (Object.keys(propertiesData).length === 0) {
+                document.getElementById('resultsCountText').textContent = 'تعذر جلب العروض، تحقق من الاتصال بالإنترنت.';
+            }
         });
 
+        loadLocalCache();
         initBrandLogo();
         setFavs(getFavs());
         syncClientHeader();
         populateUnifiedDropdowns();
         populateCountryCodes();
+        if (Object.keys(propertiesData).length > 0) {
+            fillRegionAndTypeFilters();
+            renderCardsList();
+        }
     </script>
 </body>
 </html>
