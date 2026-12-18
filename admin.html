@@ -256,6 +256,7 @@
             color: #274e13;
         }
 
+        /* Installment & Investment Panels */
         .special-panel {
             display: none;
             background: #f9fbf9;
@@ -1857,7 +1858,7 @@
 
             const filteredKeys = sortedKeys.filter(key => {
                 const prop = allPropertiesCache[key];
-                if (!prop || typeof prop !== 'object') return false;
+                if (!prop) return false;
                 const lType = prop.listingType || 'sale';
                 if (currentAdminListFilter === 'featured') return prop.isFeatured === true;
                 if (currentAdminListFilter === 'pinned') return isPropertyPinned(prop);
@@ -1894,7 +1895,7 @@
                 itemDiv.className = 'property-list-item';
                 itemDiv.innerHTML = `
                     <div class="prop-info">
-                        <img src="${thumbImg}" class="prop-thumb" alt="صورة" onerror="this.onerror=null;this.src='https://via.placeholder.com/60?text=BLAN';">
+                        <img src="${thumbImg}" class="prop-thumb" alt="صورة">
                         <div class="prop-details">
                             <h4>
                                 ${pinned ? '📌 ' : ''}${prop.isFeatured ? '⭐ ' : ''}عقار #${prop.propertyId || '---'} (${prop.type || ''})
@@ -1952,7 +1953,6 @@
 
             keys.forEach(k => {
                 const p = allPropertiesCache[k];
-                if (!p || typeof p !== 'object') return;
                 if (!p.isSold) {
                     if (p.listingType === 'rent') rentAvail++;
                     else saleAvail++;
@@ -1965,9 +1965,6 @@
             document.getElementById('tabListCount').innerText = total;
 
             renderAdminPropertyList();
-        }, () => {
-            const listContainer = document.getElementById('managePropertyList');
-            if (listContainer) listContainer.innerHTML = '<p style="font-size: 0.85rem; color: #dc3545; text-align: center; padding: 15px;">تعذر جلب العقارات من السحاب، تحقق من الاتصال أو الصلاحيات.</p>';
         });
 
         function renderClientRequests() {
@@ -2047,7 +2044,7 @@
         database.ref('client_requests').on('value', (snapshot) => {
             allClientRequestsCache = snapshot.val() || {};
             renderClientRequests();
-        }, () => {});
+        });
 
         window.toggleWaitingMatch = function(key, nextState) {
             database.ref('client_requests/' + key + '/waitingMatch').set(nextState);
@@ -2083,7 +2080,7 @@
                 `;
                 container.appendChild(div);
             });
-        }, () => {});
+        });
 
         window.deleteClientRequest = function(key) {
             if (confirm("حذف هذا الطلب من القائمة؟")) {
