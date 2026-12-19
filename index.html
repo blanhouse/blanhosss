@@ -312,7 +312,6 @@
             display: none;
         }
 
-        /* القائمة الجانبية (Drawer) */
         .side-drawer-backdrop {
             position: fixed;
             inset: 0;
@@ -545,7 +544,6 @@
             margin-bottom: 12px;
         }
 
-        /* تبويبات الفلاتر: صف واحد على الشاشات الكبيرة، وسطرين متوازنين على الجوال */
         .mode-switch-row {
             display: flex;
             flex-wrap: wrap;
@@ -597,7 +595,6 @@
             border-color: var(--olive-primary);
         }
 
-        /* شريط زر الفلتر المنبثق تحت التبويبات */
         .home-filter-trigger-bar {
             display: flex;
             align-items: center;
@@ -729,7 +726,6 @@
             color: var(--olive-primary);
         }
 
-        /* عرض واحد في كل صف على الجوال، وشبكة متعددة على الشاشات الكبيرة */
         .cards-grid {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
@@ -1375,7 +1371,6 @@
             z-index: 1;
         }
 
-        /* شريط فلاتر الخريطة: صف واحد على الكمبيوتر، وسطرين متوازنين على الجوال */
         .map-mode-selector {
             position: absolute;
             top: 10px;
@@ -1923,7 +1918,7 @@
                     <svg class="ico-sm"><use href="#i-search"></use></svg>
                     <span>الفلتر</span>
                 </button>
-                <span id="homeActiveFilterSummary" class="home-active-filter-summary">الكل — بدون فلتر إضافي</span>
+                <span id="homeActiveFilterSummary" class="home-active-filter-summary"></span>
             </div>
         </section>
 
@@ -2090,7 +2085,7 @@
             </button>
             <button type="button" id="mapLayerToggleBtn" class="map-btn-item" onclick="toggleMapBaseLayer()">
                 <svg class="ico-sm"><use href="#i-map"></use></svg>
-                <span id="mapLayerToggleLabel">القمر الصناعي</span>
+                <span id="mapLayerToggleLabel">الطرق</span>
             </button>
             <button type="button" id="mapCenterSingleBtn" class="map-btn-item" onclick="recenterSinglePropertyMap()" style="display:none;">
                 <svg class="ico-sm"><use href="#i-target"></use></svg>
@@ -2537,7 +2532,7 @@
         let mapInitialized = false;
         let roadTileLayer = null;
         let satelliteTileLayer = null;
-        let isSatelliteLayerActive = false;
+        let isSatelliteLayerActive = true;
         let priceMarkersGroup = null;
         let selectedClusterLayer = null;
         let singlePropMarker = null;
@@ -2570,7 +2565,7 @@
             if (appliedHomeFilter.price) parts.push(`حتى ${appliedHomeFilter.price}$`);
             const hasFilter = parts.length > 0;
             if (btn) btn.classList.toggle('has-filters', hasFilter);
-            if (summary) summary.textContent = hasFilter ? `الفلتر: ${parts.join(' • ')}` : 'بدون فلتر إضافي';
+            if (summary) summary.textContent = hasFilter ? `الفلتر: ${parts.join(' • ')}` : '';
         }
 
         function openSideDrawer() {
@@ -4112,8 +4107,8 @@
                 attribution: '&copy; Google Maps'
             });
 
-            roadTileLayer.addTo(mapInstance);
-            isSatelliteLayerActive = false;
+            satelliteTileLayer.addTo(mapInstance);
+            isSatelliteLayerActive = true;
             syncMapLayerButtonLabel();
 
             priceMarkersGroup = L.markerClusterGroup({
