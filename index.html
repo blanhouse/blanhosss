@@ -28,7 +28,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Tajawal:wght@700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
@@ -52,7 +52,7 @@
             --shadow-sm: 0 4px 16px rgba(29, 47, 26, 0.06);
             --shadow-md: 0 12px 28px rgba(29, 47, 26, 0.14);
             --ar-font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            --ar-brand-font: 'Aref Ruqaa', 'Traditional Arabic', 'Amiri', 'Noto Naskh Arabic', serif;
+            --ar-brand-font: 'Tajawal', 'Cairo', 'Segoe UI', Tahoma, sans-serif;
         }
 
         * {
@@ -182,12 +182,15 @@
 
         .company-title-ar {
             font-family: var(--ar-brand-font);
-            font-size: 1.24rem;
-            font-weight: 700;
+            font-size: 1.08rem;
+            font-weight: 800;
             color: var(--beige-light);
-            line-height: 1.05;
-            letter-spacing: 0.4px;
+            line-height: 1.1;
+            letter-spacing: 0;
             white-space: nowrap;
+            word-spacing: 0.36em;
+            transform: scaleX(1.08);
+            transform-origin: right center;
         }
 
         .company-title-en {
@@ -209,7 +212,7 @@
         }
 
         .drawer-only-btn {
-            display: none;
+            display: inline-flex;
         }
 
         @media (max-width: 640px) {
@@ -225,7 +228,9 @@
                 border-radius: 8px;
             }
             .company-title-ar {
-                font-size: 1.02rem;
+                font-size: 0.86rem;
+                word-spacing: 0.32em;
+                transform: scaleX(1.06);
             }
             .company-title-en {
                 font-size: 0.54rem;
@@ -240,17 +245,11 @@
             .header-btns::-webkit-scrollbar {
                 display: none;
             }
-            .header-btns .hdr-action:not(.drawer-only-btn) {
-                display: none;
-            }
-            .drawer-only-btn {
-                display: inline-flex;
-            }
             .hdr-action {
-                height: 32px;
-                padding: 0 9px;
-                font-size: 0.72rem;
-                gap: 4px;
+                height: 31px;
+                padding: 0 7px;
+                font-size: 0.68rem;
+                gap: 3px;
                 white-space: nowrap;
                 flex-shrink: 0;
             }
@@ -354,7 +353,7 @@
         .side-drawer-title {
             font-family: var(--ar-brand-font);
             font-size: 1.15rem;
-            font-weight: 700;
+            font-weight: 800;
             color: var(--olive-primary);
         }
 
@@ -720,10 +719,11 @@
             color: var(--olive-primary);
         }
 
+        /* عرض واحد في كل صف على الجوال، وشبكة متعددة على الشاشات الكبيرة */
         .cards-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
         }
 
         @media (min-width: 768px) {
@@ -756,16 +756,10 @@
 
         .estate-thumb {
             position: relative;
-            height: 135px;
+            height: 205px;
             background: var(--olive-dark);
             cursor: pointer;
             overflow: hidden;
-        }
-
-        @media (min-width: 768px) {
-            .estate-thumb {
-                height: 205px;
-            }
         }
 
         .estate-thumb img {
@@ -782,17 +776,17 @@
 
         .card-top-badges {
             position: absolute;
-            top: 7px;
-            right: 7px;
+            top: 8px;
+            right: 8px;
             display: flex;
-            gap: 4px;
+            gap: 5px;
             flex-wrap: wrap;
         }
 
         .pill-tag {
-            padding: 3px 7px;
+            padding: 3px 8px;
             border-radius: 999px;
-            font-size: 0.66rem;
+            font-size: 0.7rem;
             font-weight: 700;
         }
 
@@ -813,10 +807,10 @@
 
         .card-fav-btn {
             position: absolute;
-            top: 7px;
-            left: 7px;
-            width: 30px;
-            height: 30px;
+            top: 8px;
+            left: 8px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             border: 1px solid rgba(255, 255, 255, 0.75);
             background: rgba(255, 255, 255, 0.94);
@@ -835,16 +829,10 @@
         }
 
         .estate-body {
-            padding: 10px;
+            padding: 15px;
             display: flex;
             flex-direction: column;
             flex-grow: 1;
-        }
-
-        @media (min-width: 768px) {
-            .estate-body {
-                padding: 15px;
-            }
         }
 
         .estate-top-line {
@@ -852,13 +840,13 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             min-width: 0;
         }
 
         .estate-type-first {
             font-family: var(--ar-font);
-            font-size: 0.96rem;
+            font-size: 1.06rem;
             font-weight: 800;
             color: var(--olive-primary);
             text-align: right;
@@ -870,7 +858,7 @@
         }
 
         .estate-price {
-            font-size: 0.9rem;
+            font-size: 0.98rem;
             font-weight: 800;
             color: var(--text-dark);
             text-align: left;
@@ -879,42 +867,33 @@
             margin-right: auto;
         }
 
-        @media (min-width: 768px) {
-            .estate-type-first {
-                font-size: 1.06rem;
-            }
-            .estate-price {
-                font-size: 0.98rem;
-            }
-        }
-
         .estate-place {
-            font-size: 0.76rem;
+            font-size: 0.84rem;
             color: var(--text-muted);
             display: flex;
             align-items: center;
-            gap: 4px;
-            margin-bottom: 5px;
+            gap: 5px;
+            margin-bottom: 6px;
         }
 
         .estate-code-last {
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             font-weight: 800;
             color: var(--olive-primary);
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             text-align: right;
         }
 
         .estate-meta-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 5px;
+            gap: 6px;
             background: var(--olive-tint);
             border: 1px solid var(--border-line);
             border-radius: 9px;
-            padding: 6px 7px;
-            margin-bottom: 10px;
-            font-size: 0.7rem;
+            padding: 8px;
+            margin-bottom: 12px;
+            font-size: 0.76rem;
             font-weight: 700;
             color: var(--olive-primary);
         }
@@ -922,7 +901,7 @@
         .meta-chip {
             background: #ffffff;
             border: 1px solid var(--border-line);
-            padding: 2px 6px;
+            padding: 3px 8px;
             border-radius: 6px;
             display: inline-flex;
             align-items: center;
@@ -933,26 +912,26 @@
             margin-top: auto;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 7px;
         }
 
         .estate-actions-top {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 6px;
+            gap: 7px;
         }
 
         .act-btn {
-            height: 34px;
-            padding: 0 8px;
+            height: 36px;
+            padding: 0 10px;
             border-radius: 8px;
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 5px;
             border: none;
             text-decoration: none;
             white-space: nowrap;
@@ -1386,6 +1365,7 @@
             z-index: 1;
         }
 
+        /* شريط فلاتر الخريطة: صف واحد على الكمبيوتر، وسطرين متوازنين على الجوال */
         .map-mode-selector {
             position: absolute;
             top: 14px;
@@ -1393,13 +1373,32 @@
             z-index: 999;
             display: inline-flex;
             flex-wrap: wrap;
-            max-width: 62%;
+            max-width: 68%;
             background: rgba(29, 47, 26, 0.94);
             border: 1px solid var(--gold-accent);
             border-radius: 10px;
             padding: 3px;
             gap: 3px;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+        }
+
+        @media (max-width: 760px) {
+            .map-mode-selector {
+                max-width: calc(100% - 128px);
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+            .map-mode-pill {
+                flex: 1 1 calc(33.333% - 4px);
+                text-align: center;
+                padding: 5px 4px;
+                font-size: 0.68rem;
+            }
+            #mapOptInstallment,
+            #mapOptInvestment {
+                flex: 1 1 calc(50% - 4px);
+            }
         }
 
         .map-mode-pill {
@@ -2173,13 +2172,13 @@
             <button type="button" class="modal-close-x" onclick="closeAboutModal()">×</button>
             <div class="modal-title-bar">من نحن — شركة بلان هاوس العقارية</div>
             <div class="about-info-card">
-                <strong>شركة بلان هاوس العقارية (BLAN HOUSE)</strong> منصة عقارية متخصصة في تقديم عروض البيع، الإيجار، خطط التقسيط، والفرص الاستثمارية في دمشق وريفها وجميع المحافظات السورية[span_1](start_span)[span_1](end_span)[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span).
+                <strong>شركة بلان هاوس العقارية (BLAN HOUSE)</strong> منصة عقارية متخصصة في تقديم عروض البيع، الإيجار، خطط التقسيط، والفرص الاستثمارية في دمشق وريفها وجميع المحافظات السورية[span_5](start_span)[span_5](end_span)[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span).
             </div>
             <div class="about-info-card">
                 <strong>خدماتنا:</strong> عرض عقاري موثّق بالصور والأسعار، خريطة تفاعلية، متابعة العروض المطابقة لاهتماماتك، واستقبال طلبات العقارات مباشرة.
             </div>
             <div class="about-info-card">
-                <strong>التواصل المباشر:</strong> واتساب 0949041251 (963949041251+)[span_4](start_span)[span_4](end_span).
+                <strong>التواصل المباشر:</strong> واتساب 0949041251 (+963949041251)[span_8](start_span)[span_8](end_span).
             </div>
             <div style="display:flex; gap:8px; margin-top:12px;">
                 <a href="https://wa.me/963949041251" target="_blank" rel="noopener noreferrer" class="big-action-btn btn-wa-main" style="flex:1;">
@@ -2691,9 +2690,7 @@
             let text = '';
 
             if (!isNaN(num)) {
-                if (num >= 1000000) text = `${Number((num / 1000000).toFixed(2))}M دولار`;
-                else if (num >= 1000) text = `${Number((num / 1000).toFixed(2))}K دولار`;
-                else text = `${formatExactNumberWithCommas(num)} دولار`;
+                text = `${formatExactNumberWithCommas(num)} دولار`;
             } else {
                 const raw = String(rawPrice || '').trim();
                 if (!raw) return '';
