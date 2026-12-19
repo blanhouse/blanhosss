@@ -256,7 +256,6 @@
             color: #274e13;
         }
 
-        /* Installment & Investment Panels */
         .special-panel {
             display: none;
             background: #f9fbf9;
@@ -787,14 +786,12 @@
                         </div>
                     </div>
 
-                    <!-- لوحة عروض التقسيط المخصصة -->
                     <div id="installment-panel" class="special-panel">
                         <div class="panel-header-tag">🏗️ نظام عروض التقسيط والشقق المتعددة</div>
                         <div id="installmentUnitsContainer"></div>
                         <button type="button" class="btn-add-secondary" onclick="addInstallmentUnit()">➕ إضافة شقة ثانية / شقة إضافية</button>
                     </div>
 
-                    <!-- لوحة الفرص الاستثمارية المخصصة -->
                     <div id="investment-panel" class="special-panel">
                         <div class="panel-header-tag">📈 نظام الفرص الاستثمارية والعناصر المتعددة</div>
                         <div id="investmentUnitsContainer"></div>
@@ -806,7 +803,6 @@
                         </div>
                     </div>
 
-                    <!-- الحقول القياسية (للبيع والإيجار - وتُستخدم كملخص عند التقسيط والاستثمار) -->
                     <div id="standard-unit-fields">
                         <div class="form-row-2">
                             <div class="form-group">
@@ -1073,17 +1069,12 @@
                 ownerPhone: document.getElementById('ownerPhone').value || '',
                 installmentUnitsData: installmentUnitsData,
                 investmentUnitsData: investmentUnitsData,
-                selectedImagesBase64: selectedImagesBase64
+                selectedImagesBase64: []
             };
 
             try {
                 localStorage.setItem(OWNER_DRAFT_KEY, JSON.stringify(draftObj));
-            } catch (_) {
-                try {
-                    const lightweightDraft = Object.assign({}, draftObj, { selectedImagesBase64: [] });
-                    localStorage.setItem(OWNER_DRAFT_KEY, JSON.stringify(lightweightDraft));
-                } catch (__) {}
-            }
+            } catch (_) {}
         }
 
         function clearPropertyDraftFromStorage() {
@@ -1921,10 +1912,13 @@
         }
 
         window.toggleFeaturedQuick = function(key, newState) {
+            const currentProp = allPropertiesCache[key] || {};
+            const featuredAt = newState ? Date.now() : null;
+            const candidate = Object.assign({}, currentProp, { isFeatured: newState, featuredAt: featuredAt || 0 });
             const updates = {
                 isFeatured: newState,
-                featuredAt: newState ? Date.now() : null,
-                sortScore: getEffectivePriorityScore({ ...(allPropertiesCache[key] || {}), isFeatured: newState, featuredAt: newState ? Date.now() : null })
+                featuredAt: featuredAt,
+                sortScore: getEffectivePriorityScore(candidate)
             };
             database.ref('properties/' + key).update(updates);
         };
@@ -1939,7 +1933,11 @@
                 isFeatured: shouldPin ? true : currentProp.isFeatured,
                 featuredAt: shouldPin ? now : (currentProp.featuredAt || null)
             };
-            updates.sortScore = getEffectivePriorityScore({ ...currentProp, ...updates });
+            const candidate = Object.assign({}, currentProp, updates, {
+                pinnedAt: updates.pinnedAt || 0,
+                featuredAt: updates.featuredAt || 0
+            });
+            updates.sortScore = getEffectivePriorityScore(candidate);
             database.ref('properties/' + key).update(updates);
         };
 
@@ -2204,9 +2202,18 @@
             if (confirm("هل أنت متأكد من حذف العقار من السحاب نهائياً؟")) {
                 database.ref('properties/' + key).remove()
                 .then(() => {
-                    database.ref('secret_properties/' + key).remove();
-                    database.ref('property_images/' + key).remove();
-                    alert("🗑️ تم حذف العقار من السحاب بنجاح!");
+                    return Promise.allSettled([
+                        database.ref('secret_properties/' + key).remove(),
+                        database.ref('property_images/' + key).remove()
+                    ]);
+                })
+                .then((results) => {
+                    const hadSubError = Array.isArray(results) && results.some(r => r.status === 'rejected');
+                    if (hadSubError) {
+                        alert("🗑️ تم حذف العقار الرئيسي، لكن تعذر حذف بعض ملحقاته (الصور أو البيانات السرية).");
+                    } else {
+                        alert("🗑️ تم حذف العقار من السحاب بنجاح!");
+                    }
                 })
                 .catch(err => alert("خطأ بالحذف: " + err.message));
             }
@@ -2259,19 +2266,43 @@
                 let computedLegal = listingType === 'rent' ? '' : document.getElementById('legalStatus').value;
                 let computedPrice = document.getElementById('price').value.trim();
                 let computedBazar = document.getElementById('bazarStatus').value;
+                let installmentAreaRange = '';
+                let installmentLayoutRange = '';
+                let installmentFloorRange = '';
+                let investmentTotalArea = '';
+                let investmentSummary = '';
 
                 if (listingType === 'installment') {
                     const firstU = installmentUnitsData[0] || {};
-                    computedArea = firstU.area || '';
-                    computedFloor = firstU.floor || '';
-                    computedLayout = firstU.layout || '';
+                    const areas = installmentUnitsData.map(u => parseFloat(String(u.area || '').replace(/[^0-9.]/g, ''))).filter(n => !isNaN(n) && n > 0);
+                    const layouts = installmentUnitsData.map(u => (u.layout || '').trim()).filter(Boolean);
+                    const floors = installmentUnitsData.map(u => (u.floor || '').trim()).filter(Boolean);
+
+                    installmentAreaRange = areas.length > 1 ? `من ${Math.min(...areas)} إلى ${Math.max(...areas)} م²` : (areas.length === 1 ? `${areas[0]} م²` : (firstU.area || ''));
+                    installmentLayoutRange = layouts.length > 1 ? `${layouts[0]} إلى ${layouts[layouts.length - 1]}` : (layouts[0] || '');
+                    installmentFloorRange = floors.length > 1 ? `من ${floors[0]} إلى ${floors[floors.length - 1]}` : (floors[0] || '');
+
+                    computedArea = installmentAreaRange || firstU.area || '';
+                    computedFloor = installmentFloorRange || firstU.floor || '';
+                    computedLayout = installmentLayoutRange || firstU.layout || '';
                     computedLegal = firstU.legalStatus || '';
                     computedPrice = firstU.totalPrice || firstU.monthlyInstallment || 'عروض تقسيط';
                     computedBazar = firstU.bazarStatus || 'قابل للتفاوض (في بازار)';
                 } else if (listingType === 'investment') {
                     const firstInv = investmentUnitsData[0] || {};
-                    computedArea = firstInv.area || '';
-                    computedLayout = firstInv.details || firstInv.subType || '';
+                    const sumAreas = investmentUnitsData.reduce((acc, u) => {
+                        const n = parseFloat(String(u.area || '').replace(/[^0-9.]/g, ''));
+                        return acc + (isNaN(n) ? 0 : n);
+                    }, 0);
+                    const kinds = Array.from(new Set(investmentUnitsData.map(u => (u.subType || u.kind || document.getElementById('type').value || '').trim()).filter(Boolean)));
+
+                    investmentTotalArea = sumAreas > 0 ? `${sumAreas} م²` : (firstInv.area || '');
+                    investmentSummary = investmentUnitsData.length > 0
+                        ? `${investmentUnitsData.length} عنصر${investmentUnitsData.length > 1 ? ' استثماري' : ''} (${kinds.join(' / ') || document.getElementById('type').value})`
+                        : (firstInv.details || '');
+
+                    computedArea = investmentTotalArea || firstInv.area || '';
+                    computedLayout = investmentSummary || firstInv.details || firstInv.subType || '';
                     computedPrice = document.getElementById('investmentFinalPrice').value.trim() || firstInv.price || '';
                     computedBazar = 'سعر نهائي';
                 }
@@ -2296,6 +2327,11 @@
                     notes: document.getElementById('notes').value.trim(),
                     expectedProfit: listingType === 'investment' ? document.getElementById('expectedProfit').value.trim() : '',
                     investmentFinalPrice: listingType === 'investment' ? document.getElementById('investmentFinalPrice').value.trim() : '',
+                    installmentAreaRange: listingType === 'installment' ? installmentAreaRange : null,
+                    installmentLayoutRange: listingType === 'installment' ? installmentLayoutRange : null,
+                    installmentFloorRange: listingType === 'installment' ? installmentFloorRange : null,
+                    investmentTotalArea: listingType === 'investment' ? investmentTotalArea : null,
+                    investmentSummary: listingType === 'investment' ? investmentSummary : null,
                     installmentUnits: listingType === 'installment' ? installmentUnitsData : null,
                     investmentUnits: listingType === 'investment' ? investmentUnitsData : null,
                     googleMapsUrl: gmapsInputVal,
