@@ -26,6 +26,10 @@
     <meta name="description" content="بلان هاوس — عروض عقارية للبيع والإيجار والتقسيط والفرص الاستثمارية في جميع محافظات سوريا وأريافها مع واجهة تفاصيل متكاملة وخريطة تفاعلية." />
     <meta name="keywords" content="بلان هاوس, عقارات سوريا, شقق دمشق, ريف دمشق, بيع عقارات, إيجار عقارات, عروض للتقسيط, فرص استثمارية">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
@@ -48,7 +52,7 @@
             --shadow-sm: 0 4px 16px rgba(29, 47, 26, 0.06);
             --shadow-md: 0 12px 28px rgba(29, 47, 26, 0.14);
             --ar-font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            --ar-brand-font: 'Traditional Arabic', 'Amiri', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+            --ar-brand-font: 'Aref Ruqaa', 'Traditional Arabic', 'Amiri', 'Noto Naskh Arabic', serif;
         }
 
         * {
@@ -204,6 +208,10 @@
             flex-wrap: wrap;
         }
 
+        .drawer-only-btn {
+            display: none;
+        }
+
         @media (max-width: 640px) {
             .header-container {
                 min-height: 54px;
@@ -217,7 +225,7 @@
                 border-radius: 8px;
             }
             .company-title-ar {
-                font-size: 0.96rem;
+                font-size: 1.02rem;
             }
             .company-title-en {
                 font-size: 0.54rem;
@@ -232,11 +240,17 @@
             .header-btns::-webkit-scrollbar {
                 display: none;
             }
+            .header-btns .hdr-action:not(.drawer-only-btn) {
+                display: none;
+            }
+            .drawer-only-btn {
+                display: inline-flex;
+            }
             .hdr-action {
-                height: 30px;
-                padding: 0 7px;
-                font-size: 0.68rem;
-                gap: 3px;
+                height: 32px;
+                padding: 0 9px;
+                font-size: 0.72rem;
+                gap: 4px;
                 white-space: nowrap;
                 flex-shrink: 0;
             }
@@ -289,6 +303,89 @@
             padding: 1px 6px;
             border-radius: 999px;
             display: none;
+        }
+
+        /* القائمة الجانبية (Drawer) */
+        .side-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 25, 13, 0.6);
+            z-index: 4600;
+            display: none;
+            backdrop-filter: blur(2px);
+        }
+
+        .side-drawer-backdrop.open {
+            display: block;
+        }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 285px;
+            max-width: 85vw;
+            height: 100vh;
+            background: var(--surface);
+            border-left: 2px solid var(--gold-accent);
+            box-shadow: var(--shadow-md);
+            z-index: 4700;
+            padding: 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: right 0.24s ease;
+            overflow-y: auto;
+        }
+
+        .side-drawer.open {
+            right: 0;
+        }
+
+        .side-drawer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            margin-bottom: 6px;
+            border-bottom: 2px solid var(--gold-accent);
+        }
+
+        .side-drawer-title {
+            font-family: var(--ar-brand-font);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--olive-primary);
+        }
+
+        .side-drawer-item {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-line);
+            background: var(--olive-tint);
+            color: var(--olive-primary);
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            text-align: right;
+            text-decoration: none;
+        }
+
+        .side-drawer-item:hover {
+            border-color: var(--gold-accent);
+            background: var(--gold-soft);
+        }
+
+        .side-drawer-item.gold {
+            background: var(--gold-accent);
+            color: var(--olive-dark);
+            border-color: var(--gold-accent);
         }
 
         .fav-exit-banner {
@@ -441,39 +538,50 @@
             margin-bottom: 16px;
         }
 
+        /* تبويبات الفلاتر: صف واحد على الشاشات الكبيرة، وسطرين متوازنين على الجوال */
         .mode-switch-row {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
             margin-bottom: 14px;
-        }
-
-        @media (max-width: 760px) {
-            .mode-switch-row {
-                gap: 4px;
-            }
-            .mode-option {
-                font-size: 0.65rem;
-                padding: 0 2px;
-                height: 34px;
-                border-radius: 8px;
-            }
         }
 
         .mode-option {
             font-family: var(--ar-font);
             height: 38px;
+            padding: 0 16px;
             border-radius: 10px;
             border: 1px solid var(--border-line);
             background: var(--olive-tint);
             color: var(--olive-primary);
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.16s ease;
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            flex: 1 1 auto;
+            min-width: 110px;
+            max-width: 240px;
+        }
+
+        @media (max-width: 760px) {
+            .mode-switch-row {
+                gap: 7px 6px;
+            }
+            .mode-option {
+                font-size: 0.78rem;
+                height: 36px;
+                border-radius: 9px;
+                flex: 1 1 calc(33.333% - 6px);
+                min-width: 0;
+                max-width: none;
+                padding: 0 6px;
+            }
+            #tabInstallment,
+            #tabInvestment {
+                flex: 1 1 calc(50% - 6px);
+            }
         }
 
         .mode-option.active {
@@ -1542,6 +1650,17 @@
             border-bottom: 2px solid var(--gold-accent);
         }
 
+        .about-info-card {
+            background: var(--olive-tint);
+            border: 1px solid var(--border-line);
+            border-right: 4px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            font-size: 0.86rem;
+            color: var(--text-dark);
+        }
+
         .m-input-group {
             margin-bottom: 9px;
         }
@@ -1631,6 +1750,12 @@
 <body>
 
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+        <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </symbol>
+        <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </symbol>
         <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
         </symbol>
@@ -1688,25 +1813,67 @@
             </a>
 
             <div class="header-btns">
-                <button type="button" id="favFilterBtn" class="hdr-action" onclick="toggleFavoritesFilter()">
+                <button type="button" id="favFilterBtn" class="hdr-action drawer-only-btn" onclick="toggleFavoritesFilter()">
                     <svg class="ico-sm"><use href="#i-heart"></use></svg>
                     <span>المفضلة (<span id="favCountBadge">0</span>)</span>
                 </button>
-                <button type="button" class="hdr-action" onclick="openRequestModal()">
-                    <span>طلب عقار</span>
-                </button>
-                <button type="button" id="clientAuthBtn" class="hdr-action" onclick="openAuthModal()">
-                    <svg class="ico-sm"><use href="#i-user"></use></svg>
-                    <span id="clientAuthLabel">متابعة العروض</span>
-                    <span id="notifBadgeCount" class="notif-dot-badge">0</span>
-                </button>
-                <button type="button" id="mapSwitchBtn" class="hdr-action gold" onclick="toggleMapView()">
+                <button type="button" id="mapSwitchBtn" class="hdr-action gold drawer-only-btn" onclick="toggleMapView()">
                     <svg class="ico-sm"><use href="#i-map"></use></svg>
                     <span id="mapSwitchLabel">الخريطة</span>
+                </button>
+                <button type="button" class="hdr-action" onclick="openSideDrawer()" aria-label="القائمة الجانبية">
+                    <svg class="ico"><use href="#i-menu"></use></svg>
+                    <span>القائمة</span>
                 </button>
             </div>
         </div>
     </header>
+
+    <div id="sideDrawerBackdrop" class="side-drawer-backdrop" onclick="closeSideDrawer()"></div>
+    <aside id="sideDrawer" class="side-drawer" aria-label="القائمة الجانبية">
+        <div class="side-drawer-head">
+            <span class="side-drawer-title">بلان هاوس</span>
+            <button type="button" class="modal-close-x" style="float:none;position:static;" onclick="closeSideDrawer()">×</button>
+        </div>
+
+        <button type="button" class="side-drawer-item" onclick="closeSideDrawer(); returnToListingsTop();">
+            <span>العروض العقارية</span>
+            <svg class="ico-sm"><use href="#i-arrow-right"></use></svg>
+        </button>
+
+        <button type="button" class="side-drawer-item gold" onclick="closeSideDrawer(); toggleMapView();">
+            <span id="drawerMapLabel">الخريطة التفاعلية</span>
+            <svg class="ico-sm"><use href="#i-map"></use></svg>
+        </button>
+
+        <button type="button" class="side-drawer-item" onclick="closeSideDrawer(); toggleFavoritesFilter();">
+            <span>المفضلة (<span id="drawerFavCountBadge">0</span>)</span>
+            <svg class="ico-sm"><use href="#i-heart"></use></svg>
+        </button>
+
+        <button type="button" class="side-drawer-item" onclick="closeSideDrawer(); openRequestModal();">
+            <span>طلب عقار</span>
+            <svg class="ico-sm"><use href="#i-doc"></use></svg>
+        </button>
+
+        <button type="button" id="drawerAuthBtn" class="side-drawer-item" onclick="closeSideDrawer(); openAuthModal();">
+            <span>
+                <span id="drawerAuthLabel">المتابعة</span>
+                <span id="drawerNotifBadge" class="notif-dot-badge">0</span>
+            </span>
+            <svg class="ico-sm"><use href="#i-user"></use></svg>
+        </button>
+
+        <button type="button" class="side-drawer-item" onclick="closeSideDrawer(); openAboutModal();">
+            <span>من نحن</span>
+            <svg class="ico-sm"><use href="#i-info"></use></svg>
+        </button>
+
+        <a href="https://wa.me/963949041251" target="_blank" rel="noopener noreferrer" class="side-drawer-item" onclick="closeSideDrawer();">
+            <span>تواصل واتساب</span>
+            <svg class="ico-sm"><use href="#i-wa"></use></svg>
+        </a>
+    </aside>
 
     <main id="homeListingsSection">
         <div id="favExitBanner" class="fav-exit-banner">
@@ -2001,6 +2168,29 @@
         <svg class="ico" style="width:26px;height:26px;"><use href="#i-wa"></use></svg>
     </a>
 
+    <div id="aboutModal" class="modal-bg" onclick="if(event.target===this) closeAboutModal()">
+        <div class="modal-panel">
+            <button type="button" class="modal-close-x" onclick="closeAboutModal()">×</button>
+            <div class="modal-title-bar">من نحن — شركة بلان هاوس العقارية</div>
+            <div class="about-info-card">
+                <strong>شركة بلان هاوس العقارية (BLAN HOUSE)</strong> منصة عقارية متخصصة في تقديم عروض البيع، الإيجار، خطط التقسيط، والفرص الاستثمارية في دمشق وريفها وجميع المحافظات السورية[span_1](start_span)[span_1](end_span)[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span).
+            </div>
+            <div class="about-info-card">
+                <strong>خدماتنا:</strong> عرض عقاري موثّق بالصور والأسعار، خريطة تفاعلية، متابعة العروض المطابقة لاهتماماتك، واستقبال طلبات العقارات مباشرة.
+            </div>
+            <div class="about-info-card">
+                <strong>التواصل المباشر:</strong> واتساب 0949041251 (963949041251+)[span_4](start_span)[span_4](end_span).
+            </div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+                <a href="https://wa.me/963949041251" target="_blank" rel="noopener noreferrer" class="big-action-btn btn-wa-main" style="flex:1;">
+                    <svg class="ico"><use href="#i-wa"></use></svg>
+                    <span>تواصل عبر واتساب</span>
+                </a>
+                <button type="button" class="btn-neutral" onclick="closeAboutModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
     <div id="mapFilterModal" class="modal-bg" onclick="if(event.target===this) closeMapFilterModal()">
         <div class="modal-panel">
             <button type="button" class="modal-close-x" onclick="closeMapFilterModal()">×</button>
@@ -2035,7 +2225,7 @@
     <div id="authModal" class="modal-bg" onclick="if(event.target===this) closeAuthModal()">
         <div class="modal-panel">
             <button type="button" class="modal-close-x" onclick="closeAuthModal()">×</button>
-            <div class="modal-title-bar">متابعة العروض</div>
+            <div class="modal-title-bar">المتابعة</div>
 
             <div id="authStep1">
                 <div class="m-input-group">
@@ -2344,6 +2534,24 @@
         let userRadiusCircle = null;
         let isSinglePropertyMapMode = false;
 
+        function openSideDrawer() {
+            document.getElementById('sideDrawerBackdrop').classList.add('open');
+            document.getElementById('sideDrawer').classList.add('open');
+        }
+
+        function closeSideDrawer() {
+            document.getElementById('sideDrawerBackdrop').classList.remove('open');
+            document.getElementById('sideDrawer').classList.remove('open');
+        }
+
+        function openAboutModal() {
+            document.getElementById('aboutModal').style.display = 'flex';
+        }
+
+        function closeAboutModal() {
+            document.getElementById('aboutModal').style.display = 'none';
+        }
+
         function openCacheDB() {
             return new Promise((resolve) => {
                 if (!('indexedDB' in window)) return resolve(null);
@@ -2557,6 +2765,8 @@
         function setFavs(list) {
             localStorage.setItem('blan_favs_v2', JSON.stringify(list));
             document.getElementById('favCountBadge').textContent = list.length;
+            const drawerBadge = document.getElementById('drawerFavCountBadge');
+            if (drawerBadge) drawerBadge.textContent = list.length;
         }
 
         function updateFavViewState() {
@@ -2723,15 +2933,15 @@
 
         function syncClientHeader() {
             const c = getClientSession();
-            const btn = document.getElementById('clientAuthBtn');
-            const lbl = document.getElementById('clientAuthLabel');
+            const drawerBtn = document.getElementById('drawerAuthBtn');
+            const drawerLbl = document.getElementById('drawerAuthLabel');
             if (c && c.phone) {
-                btn.classList.add('logged');
-                lbl.textContent = "متابعة العروض";
+                if (drawerBtn) drawerBtn.classList.add('gold');
+                if (drawerLbl) drawerLbl.textContent = "المتابعة (مفعّلة)";
                 if (document.getElementById('reqName')) document.getElementById('reqName').value = c.name || '';
             } else {
-                btn.classList.remove('logged');
-                lbl.textContent = "متابعة العروض";
+                if (drawerBtn) drawerBtn.classList.remove('gold');
+                if (drawerLbl) drawerLbl.textContent = "المتابعة";
             }
         }
 
@@ -2840,7 +3050,8 @@
             localStorage.removeItem('blan_client_session');
             matchedKeysForAlert = [];
             lastNotifiedMatchedCount = 0;
-            document.getElementById('notifBadgeCount').style.display = 'none';
+            const dBadge = document.getElementById('drawerNotifBadge');
+            if (dBadge) dBadge.style.display = 'none';
             document.getElementById('matchAlertBanner').style.display = 'none';
             syncClientHeader();
             resetAuthView();
@@ -2850,12 +3061,12 @@
 
         function evaluateMatchedAlerts() {
             const c = getClientSession();
-            const badge = document.getElementById('notifBadgeCount');
+            const badge = document.getElementById('drawerNotifBadge');
             const banner = document.getElementById('matchAlertBanner');
             const alertText = document.getElementById('matchAlertText');
 
             if (!c || !c.preferences) {
-                badge.style.display = 'none';
+                if (badge) badge.style.display = 'none';
                 banner.style.display = 'none';
                 return;
             }
@@ -2883,8 +3094,10 @@
 
             matchedKeysForAlert = matches;
             if (matches.length > 0) {
-                badge.style.display = 'inline-block';
-                badge.textContent = matches.length;
+                if (badge) {
+                    badge.style.display = 'inline-block';
+                    badge.textContent = matches.length;
+                }
                 banner.style.display = 'flex';
                 const sample = propertiesData[matches[0]];
                 alertText.textContent = `إشعار متابعة العروض: يوجد ${matches.length} عرض مطابق لاهتمامك (أحدثها: ${sample.type || 'عقار'} ${formatDisplayCode(sample.propertyId)} في ${sample.location || ''})`;
@@ -2901,7 +3114,7 @@
                     }
                 }
             } else {
-                badge.style.display = 'none';
+                if (badge) badge.style.display = 'none';
                 banner.style.display = 'none';
             }
         }
@@ -3490,7 +3703,10 @@
             document.body.classList.toggle('map-lock', name === 'map');
             document.body.classList.toggle('in-map-view', name === 'map');
             document.body.classList.toggle('in-detail-view', name === 'detail');
-            document.getElementById('mapSwitchLabel').textContent = name === 'map' ? 'العروض' : 'الخريطة';
+            const mapLbl = name === 'map' ? 'العروض' : 'الخريطة';
+            document.getElementById('mapSwitchLabel').textContent = mapLbl;
+            const drawerMapLbl = document.getElementById('drawerMapLabel');
+            if (drawerMapLbl) drawerMapLbl.textContent = name === 'map' ? 'العودة إلى العروض' : 'الخريطة التفاعلية';
             updateFavViewState();
         }
 
