@@ -105,16 +105,16 @@
         }
 
         .ico {
-            width: 16px;
-            height: 16px;
+            width: 15px;
+            height: 15px;
             flex-shrink: 0;
             display: inline-block;
             vertical-align: middle;
         }
 
         .ico-sm {
-            width: 14px;
-            height: 14px;
+            width: 13px;
+            height: 13px;
             flex-shrink: 0;
             display: inline-block;
             vertical-align: middle;
@@ -133,29 +133,30 @@
         .header-container {
             max-width: 1220px;
             margin: 0 auto;
-            min-height: 64px;
-            padding: 8px 14px;
+            min-height: 58px;
+            padding: 6px 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
         }
 
         .brand-box {
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 7px;
             cursor: pointer;
             text-decoration: none;
             color: var(--beige-light);
             min-width: 0;
+            flex-shrink: 0;
         }
 
         .logo-badge {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
             overflow: hidden;
             background: #f5f2eb;
             border: 1.5px solid var(--gold-accent);
@@ -176,30 +177,30 @@
             display: inline-flex;
             flex-direction: column;
             align-items: stretch;
-            gap: 1px;
+            gap: 0;
             min-width: 0;
         }
 
         .company-title-ar {
             font-family: var(--ar-brand-font);
-            font-size: 1.08rem;
+            font-size: 0.96rem;
             font-weight: 800;
             color: var(--beige-light);
-            line-height: 1.1;
+            line-height: 1.08;
             letter-spacing: 0;
             white-space: nowrap;
-            word-spacing: 0.36em;
-            transform: scaleX(1.08);
+            word-spacing: 0.08em;
+            transform: scaleX(1.01);
             transform-origin: right center;
         }
 
         .company-title-en {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 0.68rem;
+            font-size: 0.6rem;
             font-weight: 700;
             color: var(--beige-sub);
-            letter-spacing: 1.35px;
-            line-height: 1.15;
+            letter-spacing: 0.85px;
+            line-height: 1.1;
             white-space: nowrap;
             text-align: center;
         }
@@ -208,7 +209,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
         }
 
         .drawer-only-btn {
@@ -217,27 +218,27 @@
 
         @media (max-width: 640px) {
             .header-container {
-                min-height: 54px;
-                padding: 5px 8px;
-                gap: 5px;
+                min-height: 50px;
+                padding: 4px 7px;
+                gap: 4px;
                 flex-wrap: nowrap;
             }
             .logo-badge {
-                width: 30px;
-                height: 30px;
-                border-radius: 8px;
+                width: 26px;
+                height: 26px;
+                border-radius: 7px;
             }
             .company-title-ar {
-                font-size: 0.86rem;
-                word-spacing: 0.32em;
-                transform: scaleX(1.06);
+                font-size: 0.78rem;
+                word-spacing: 0.04em;
+                transform: scaleX(1);
             }
             .company-title-en {
-                font-size: 0.54rem;
-                letter-spacing: 0.7px;
+                font-size: 0.48rem;
+                letter-spacing: 0.4px;
             }
             .header-btns {
-                gap: 4px;
+                gap: 3px;
                 flex-wrap: nowrap;
                 overflow-x: auto;
                 scrollbar-width: none;
@@ -246,30 +247,37 @@
                 display: none;
             }
             .hdr-action {
-                height: 31px;
-                padding: 0 7px;
-                font-size: 0.68rem;
-                gap: 3px;
+                height: 27px;
+                padding: 0 6px;
+                font-size: 0.62rem;
+                gap: 2px;
+                border-radius: 7px;
                 white-space: nowrap;
                 flex-shrink: 0;
+            }
+            .hdr-action .ico,
+            .hdr-action .ico-sm {
+                width: 11px;
+                height: 11px;
             }
         }
 
         .hdr-action {
-            height: 36px;
-            padding: 0 10px;
-            border-radius: 9px;
-            font-size: 0.78rem;
+            height: 33px;
+            padding: 0 9px;
+            border-radius: 8px;
+            font-size: 0.74rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             border: 1px solid rgba(255, 255, 255, 0.25);
             background: rgba(255, 255, 255, 0.1);
             color: #ffffff;
             transition: all 0.18s ease;
             position: relative;
+            white-space: nowrap;
         }
 
         .hdr-action:hover {
@@ -474,12 +482,12 @@
             background: linear-gradient(135deg, var(--olive-primary) 0%, var(--olive-dark) 100%);
             border: 1.5px solid var(--gold-accent);
             border-radius: 16px;
-            padding: 14px 16px;
-            margin-bottom: 14px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
             box-shadow: var(--shadow-md);
         }
@@ -491,29 +499,29 @@
         }
 
         .hero-map-title {
-            font-size: 0.96rem;
+            font-size: 0.92rem;
             font-weight: 800;
             color: #ffffff;
         }
 
         .hero-map-sub {
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             color: #e6ede4;
         }
 
         .hero-map-cta-btn {
-            height: 44px;
-            padding: 0 20px;
-            border-radius: 12px;
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 11px;
             border: 1.5px solid #ffffff;
             background: var(--gold-accent);
             color: var(--olive-dark);
-            font-size: 0.9rem;
+            font-size: 0.84rem;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
             transition: transform 0.16s ease;
         }
@@ -525,16 +533,16 @@
         #homeListingsSection {
             max-width: 1220px;
             margin: 0 auto;
-            padding: 16px 14px 54px;
+            padding: 12px 14px 54px;
         }
 
         .filter-box {
             background: var(--surface);
             border: 1px solid var(--border-line);
-            border-radius: 16px;
-            padding: 15px;
+            border-radius: 14px;
+            padding: 11px 12px;
             box-shadow: var(--shadow-sm);
-            margin-bottom: 16px;
+            margin-bottom: 12px;
         }
 
         /* تبويبات الفلاتر: صف واحد على الشاشات الكبيرة، وسطرين متوازنين على الجوال */
@@ -542,44 +550,44 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 8px;
-            margin-bottom: 14px;
+            gap: 7px;
+            margin-bottom: 10px;
         }
 
         .mode-option {
             font-family: var(--ar-font);
-            height: 38px;
-            padding: 0 16px;
-            border-radius: 10px;
+            height: 35px;
+            padding: 0 14px;
+            border-radius: 9px;
             border: 1px solid var(--border-line);
             background: var(--olive-tint);
             color: var(--olive-primary);
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.16s ease;
             white-space: nowrap;
             flex: 1 1 auto;
-            min-width: 110px;
-            max-width: 240px;
+            min-width: 105px;
+            max-width: 230px;
         }
 
         @media (max-width: 760px) {
             .mode-switch-row {
-                gap: 7px 6px;
+                gap: 6px 5px;
             }
             .mode-option {
-                font-size: 0.78rem;
-                height: 36px;
-                border-radius: 9px;
-                flex: 1 1 calc(33.333% - 6px);
+                font-size: 0.74rem;
+                height: 32px;
+                border-radius: 8px;
+                flex: 1 1 calc(33.333% - 5px);
                 min-width: 0;
                 max-width: none;
-                padding: 0 6px;
+                padding: 0 5px;
             }
             #tabInstallment,
             #tabInvestment {
-                flex: 1 1 calc(50% - 6px);
+                flex: 1 1 calc(50% - 5px);
             }
         }
 
@@ -589,30 +597,53 @@
             border-color: var(--olive-primary);
         }
 
-        .unified-search-cluster {
-            background: #f8faf7;
-            border: 1.5px solid var(--border-line);
-            border-radius: 14px;
-            padding: 12px;
+        /* شريط زر الفلتر المنبثق تحت التبويبات */
+        .home-filter-trigger-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .home-filter-open-btn {
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 9px;
+            border: 1px solid var(--gold-accent);
+            background: var(--gold-soft);
+            color: var(--olive-dark);
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.16s ease;
+        }
+
+        .home-filter-open-btn.has-filters {
+            background: var(--olive-primary);
+            color: var(--gold-accent);
+            border-color: var(--olive-primary);
+        }
+
+        .home-active-filter-summary {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
         }
 
         .filters-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            align-items: end;
-        }
-
-        .filter-bottom-search-wrap {
-            margin-top: 12px;
-            display: flex;
-            justify-content: center;
+            grid-template-columns: 1fr;
+            gap: 10px;
         }
 
         .btn-search-centered {
-            min-width: 190px;
+            width: 100%;
             height: 40px;
-            padding: 0 24px;
+            padding: 0 20px;
             border-radius: 10px;
             border: 1px solid var(--olive-dark);
             background: var(--olive-primary);
@@ -627,34 +658,24 @@
             box-shadow: var(--shadow-sm);
         }
 
-        @media (max-width: 760px) {
-            .filters-grid {
-                grid-template-columns: 1fr;
-                gap: 10px;
-            }
-            .btn-search-centered {
-                width: 100%;
-            }
-        }
-
         .f-group label {
             display: block;
             font-size: 0.8rem;
             font-weight: 700;
             color: var(--olive-primary);
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
 
         .f-group select,
         .f-group input {
             width: 100%;
-            height: 40px;
-            padding: 0 12px;
-            border-radius: 10px;
+            height: 38px;
+            padding: 0 11px;
+            border-radius: 9px;
             border: 1px solid var(--border-line);
             background: #ffffff;
             color: var(--text-dark);
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             outline: none;
         }
 
@@ -663,25 +684,14 @@
             border-color: var(--olive-primary);
         }
 
-        .filter-bottom {
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px solid var(--olive-tint);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
         .btn-olive {
-            height: 38px;
-            padding: 0 16px;
+            height: 36px;
+            padding: 0 14px;
             border-radius: 9px;
             border: none;
             background: var(--olive-primary);
             color: #ffffff;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
@@ -690,13 +700,13 @@
         }
 
         .btn-neutral {
-            height: 38px;
-            padding: 0 13px;
+            height: 36px;
+            padding: 0 12px;
             border-radius: 9px;
             border: 1px solid var(--border-line);
             background: #f5f7f4;
             color: var(--text-dark);
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
@@ -709,12 +719,12 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             flex-wrap: wrap;
         }
 
         .results-total {
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 800;
             color: var(--olive-primary);
         }
@@ -1355,7 +1365,7 @@
             display: none;
             position: relative;
             width: 100%;
-            height: calc(100vh - 60px);
+            height: calc(100vh - 54px);
             background: var(--olive-dark);
         }
 
@@ -1368,36 +1378,36 @@
         /* شريط فلاتر الخريطة: صف واحد على الكمبيوتر، وسطرين متوازنين على الجوال */
         .map-mode-selector {
             position: absolute;
-            top: 14px;
-            left: 12px;
+            top: 10px;
+            left: 10px;
             z-index: 999;
             display: inline-flex;
             flex-wrap: wrap;
-            max-width: 68%;
+            max-width: 66%;
             background: rgba(29, 47, 26, 0.94);
             border: 1px solid var(--gold-accent);
-            border-radius: 10px;
-            padding: 3px;
-            gap: 3px;
+            border-radius: 9px;
+            padding: 2px;
+            gap: 2px;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
         }
 
         @media (max-width: 760px) {
             .map-mode-selector {
-                max-width: calc(100% - 128px);
+                max-width: calc(100% - 108px);
                 display: flex;
                 flex-wrap: wrap;
-                gap: 4px;
+                gap: 3px;
             }
             .map-mode-pill {
-                flex: 1 1 calc(33.333% - 4px);
+                flex: 1 1 calc(33.333% - 3px);
                 text-align: center;
-                padding: 5px 4px;
-                font-size: 0.68rem;
+                padding: 4px 3px;
+                font-size: 0.62rem;
             }
             #mapOptInstallment,
             #mapOptInvestment {
-                flex: 1 1 calc(50% - 4px);
+                flex: 1 1 calc(50% - 3px);
             }
         }
 
@@ -1405,10 +1415,10 @@
             border: none;
             background: transparent;
             color: #ffffff;
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 700;
-            padding: 5px 8px;
-            border-radius: 7px;
+            padding: 4px 7px;
+            border-radius: 6px;
             cursor: pointer;
             white-space: nowrap;
         }
@@ -1420,43 +1430,43 @@
 
         .map-side-btns {
             position: absolute;
-            top: 14px;
-            right: 12px;
+            top: 10px;
+            right: 10px;
             z-index: 999;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 5px;
         }
 
         .map-btn-item {
             background: rgba(29, 47, 26, 0.95);
             color: var(--gold-accent);
             border: 1px solid var(--gold-accent);
-            padding: 8px 12px;
-            border-radius: 10px;
-            font-size: 0.78rem;
+            padding: 5px 8px;
+            border-radius: 8px;
+            font-size: 0.68rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
         }
 
         .map-key-box {
             position: absolute;
-            bottom: 14px;
-            right: 12px;
+            bottom: 12px;
+            right: 10px;
             background: rgba(29, 47, 26, 0.95);
             border: 1px solid var(--gold-accent);
-            border-radius: 12px;
-            padding: 8px 11px;
+            border-radius: 10px;
+            padding: 7px 9px;
             z-index: 998;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
             color: #ffffff;
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             font-weight: 700;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
         }
@@ -1464,37 +1474,37 @@
         .map-key-row {
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
         }
 
         .key-ring-sale {
-            width: 13px;
-            height: 13px;
-            border-radius: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
             border: 2px solid #4c7344;
             background: #1d2f1a;
         }
 
         .key-ring-rent {
-            width: 13px;
-            height: 13px;
-            border-radius: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
             border: 2px solid #ff9800;
             background: #152414;
         }
 
         .key-ring-installment {
-            width: 13px;
-            height: 13px;
-            border-radius: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
             border: 2px solid #0ea5e9;
             background: #1d2f1a;
         }
 
         .key-ring-investment {
-            width: 13px;
-            height: 13px;
-            border-radius: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
             border: 2px solid #e11d48;
             background: #1d2f1a;
         }
@@ -1908,40 +1918,12 @@
                 <button type="button" id="tabInvestment" class="mode-option" onclick="setModeFilter('investment')">فرص استثمارية</button>
             </div>
 
-            <div class="unified-search-cluster">
-                <div class="filters-grid">
-                    <div class="f-group">
-                        <label for="govRegionSelect">المنطقة</label>
-                        <select id="govRegionSelect">
-                            <option value="">الكل</option>
-                        </select>
-                    </div>
-
-                    <div class="f-group">
-                        <label for="propTypeSelect">نوع العقار</label>
-                        <select id="propTypeSelect">
-                            <option value="">كل الأنواع</option>
-                        </select>
-                    </div>
-
-                    <div class="f-group">
-                        <label for="priceInput" id="priceLabel">السعر بالدولار ($)</label>
-                        <input type="text" id="priceInput" placeholder="مثال: 1000 أو 10K أو 100K" onkeydown="if(event.key==='Enter') applyHomeSearchFilter()">
-                    </div>
-                </div>
-
-                <div class="filter-bottom-search-wrap">
-                    <button type="button" class="btn-search-centered" onclick="applyHomeSearchFilter()">
-                        <svg class="ico-sm"><use href="#i-search"></use></svg>
-                        <span>بحث</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="filter-bottom">
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn-neutral" onclick="resetAllFilters()">إعادة ضبط</button>
-                </div>
+            <div class="home-filter-trigger-bar">
+                <button type="button" id="homeFilterOpenBtn" class="home-filter-open-btn" onclick="openHomeFilterModal()">
+                    <svg class="ico-sm"><use href="#i-search"></use></svg>
+                    <span>الفلتر</span>
+                </button>
+                <span id="homeActiveFilterSummary" class="home-active-filter-summary">الكل — بدون فلتر إضافي</span>
             </div>
         </section>
 
@@ -2172,13 +2154,10 @@
             <button type="button" class="modal-close-x" onclick="closeAboutModal()">×</button>
             <div class="modal-title-bar">من نحن — شركة بلان هاوس العقارية</div>
             <div class="about-info-card">
-                <strong>شركة بلان هاوس العقارية (BLAN HOUSE)</strong> منصة عقارية متخصصة في تقديم عروض البيع، الإيجار، خطط التقسيط، والفرص الاستثمارية في دمشق وريفها وجميع المحافظات السورية[span_5](start_span)[span_5](end_span)[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span).
+                <strong>شركة بلان هاوس العقارية (BLAN HOUSE)</strong> منصة عقارية متخصصة في تقديم عروض البيع، الإيجار، خطط التقسيط، والفرص الاستثمارية في دمشق وريفها وجميع المحافظات السورية.
             </div>
             <div class="about-info-card">
                 <strong>خدماتنا:</strong> عرض عقاري موثّق بالصور والأسعار، خريطة تفاعلية، متابعة العروض المطابقة لاهتماماتك، واستقبال طلبات العقارات مباشرة.
-            </div>
-            <div class="about-info-card">
-                <strong>التواصل المباشر:</strong> واتساب 0949041251 (+963949041251)[span_8](start_span)[span_8](end_span).
             </div>
             <div style="display:flex; gap:8px; margin-top:12px;">
                 <a href="https://wa.me/963949041251" target="_blank" rel="noopener noreferrer" class="big-action-btn btn-wa-main" style="flex:1;">
@@ -2186,6 +2165,42 @@
                     <span>تواصل عبر واتساب</span>
                 </a>
                 <button type="button" class="btn-neutral" onclick="closeAboutModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="homeFilterModal" class="modal-bg" onclick="if(event.target===this) closeHomeFilterModal()">
+        <div class="modal-panel">
+            <button type="button" class="modal-close-x" onclick="closeHomeFilterModal()">×</button>
+            <div class="modal-title-bar">فلتر العقارات</div>
+
+            <div class="filters-grid">
+                <div class="f-group">
+                    <label for="govRegionSelect">المنطقة</label>
+                    <select id="govRegionSelect">
+                        <option value="">الكل</option>
+                    </select>
+                </div>
+
+                <div class="f-group">
+                    <label for="propTypeSelect">نوع العقار</label>
+                    <select id="propTypeSelect">
+                        <option value="">كل الأنواع</option>
+                    </select>
+                </div>
+
+                <div class="f-group">
+                    <label for="priceInput" id="priceLabel">السعر بالدولار ($)</label>
+                    <input type="text" id="priceInput" placeholder="مثال: 1000 أو 10K أو 100K" onkeydown="if(event.key==='Enter') applyHomeSearchFilter()">
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:14px;">
+                <button type="button" class="btn-search-centered" style="flex:1;" onclick="applyHomeSearchFilter()">
+                    <svg class="ico-sm"><use href="#i-search"></use></svg>
+                    <span>بحث</span>
+                </button>
+                <button type="button" class="btn-neutral" onclick="resetAllFilters(); closeHomeFilterModal();">إعادة ضبط</button>
             </div>
         </div>
     </div>
@@ -2532,6 +2547,31 @@
         let userGeoMarker = null;
         let userRadiusCircle = null;
         let isSinglePropertyMapMode = false;
+
+        function openHomeFilterModal() {
+            fillRegionAndTypeFilters();
+            document.getElementById('govRegionSelect').value = appliedHomeFilter.region || '';
+            fillTypeFilter();
+            document.getElementById('propTypeSelect').value = appliedHomeFilter.type || '';
+            document.getElementById('priceInput').value = appliedHomeFilter.price || '';
+            document.getElementById('homeFilterModal').style.display = 'flex';
+        }
+
+        function closeHomeFilterModal() {
+            document.getElementById('homeFilterModal').style.display = 'none';
+        }
+
+        function syncHomeFilterSummary() {
+            const btn = document.getElementById('homeFilterOpenBtn');
+            const summary = document.getElementById('homeActiveFilterSummary');
+            const parts = [];
+            if (appliedHomeFilter.region) parts.push(appliedHomeFilter.region);
+            if (appliedHomeFilter.type) parts.push(appliedHomeFilter.type);
+            if (appliedHomeFilter.price) parts.push(`حتى ${appliedHomeFilter.price}$`);
+            const hasFilter = parts.length > 0;
+            if (btn) btn.classList.toggle('has-filters', hasFilter);
+            if (summary) summary.textContent = hasFilter ? `الفلتر: ${parts.join(' • ')}` : 'بدون فلتر إضافي';
+        }
 
         function openSideDrawer() {
             document.getElementById('sideDrawerBackdrop').classList.add('open');
@@ -3408,16 +3448,18 @@
             document.getElementById('priceLabel').textContent =
                 mode === 'rent' ? 'الإيجار الشهري بالدولار ($)' : 'السعر بالدولار ($)';
             fillTypeFilter();
-            applyHomeSearchFilter(false);
+            applyHomeSearchFilter(false, false);
         }
 
-        function applyHomeSearchFilter(showToast = true) {
+        function applyHomeSearchFilter(showToast = true, closeModal = true) {
             appliedHomeFilter = {
                 region: document.getElementById('govRegionSelect').value,
                 type: document.getElementById('propTypeSelect').value,
                 price: document.getElementById('priceInput').value.trim()
             };
+            syncHomeFilterSummary();
             renderCardsList(true);
+            if (closeModal) closeHomeFilterModal();
             if (showToast && (appliedHomeFilter.region || appliedHomeFilter.type || appliedHomeFilter.price)) {
                 toast("تم تطبيق فلتر العقارات");
             }
@@ -3687,6 +3729,7 @@
             document.getElementById('propTypeSelect').value = '';
             document.getElementById('priceInput').value = '';
             appliedHomeFilter = { region: '', type: '', price: '' };
+            syncHomeFilterSummary();
             onlyFavorites = false;
             document.getElementById('favFilterBtn').classList.remove('active-chip');
             updateFavViewState();
@@ -3712,6 +3755,7 @@
             document.getElementById('govRegionSelect').value = '';
             document.getElementById('propTypeSelect').value = '';
             document.getElementById('priceInput').value = '';
+            syncHomeFilterSummary();
         }
 
         function clearMapFilterState() {
@@ -4434,6 +4478,7 @@
             if (cachedProps && typeof cachedProps === 'object' && Object.keys(cachedProps).length > 0) {
                 propertiesData = cachedProps;
                 fillRegionAndTypeFilters();
+                syncHomeFilterSummary();
                 renderCardsList(true);
                 evaluateMatchedAlerts();
                 if (mapInitialized && !isSinglePropertyMapMode) {
@@ -4469,6 +4514,7 @@
             writeCacheEntry(LOCAL_PROPS_CACHE_KEY, propertiesData);
             writeCacheEntry(LOCAL_IMGS_CACHE_KEY, propertyImagesCache);
             fillRegionAndTypeFilters();
+            syncHomeFilterSummary();
             renderCardsList(false);
             evaluateMatchedAlerts();
 
@@ -4498,6 +4544,7 @@
         syncClientHeader();
         populateUnifiedDropdowns();
         populateCountryCodes();
+        syncHomeFilterSummary();
         hydrateFromLocalCache();
     </script>
 </body>
